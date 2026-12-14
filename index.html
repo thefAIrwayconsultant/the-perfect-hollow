@@ -581,6 +581,14 @@
             <button type="button" class="chip" data-feel="balanced" aria-pressed="true">Balanced</button>
             <button type="button" class="chip" data-feel="glide" aria-pressed="false">Glide &amp; speed</button>
           </div>
+          <p class="chip-label">My rink’s ice is</p>
+          <div class="chip-row" id="chips-ice" role="group" aria-label="Rink ice hardness">
+            <button type="button" class="chip" data-ice="hard" aria-pressed="false">Hard &amp; cold</button>
+            <button type="button" class="chip" data-ice="average" aria-pressed="true">Average</button>
+            <button type="button" class="chip" data-ice="soft" aria-pressed="false">Soft &amp; warm</button>
+            <button type="button" class="chip" data-ice="unsure" aria-pressed="false">Not sure</button>
+          </div>
+          <p style="color:var(--muted);margin:0 0 12px">Ice hardness changes the right radius: <strong>hard, cold ice</strong> resists your edge, so a deeper hollow (1/2&Prime;) bites and holds; <strong>soft, warm ice</strong> lets edges sink and drag, so a shallower hollow (5/8&Prime;) glides instead of grabbing. Rink ice profiles aren’t publicly available — tell us <strong>which rink you play at</strong> in your booking notes and we’ll find out, rink by rink, and keep it on file for your next sharpening.</p>
           <p style="color:var(--muted);margin:0">Already know which one you skate on? Pick 1/2&Prime; or 5/8&Prime; on the booking form — we’ll keep it on file for your next sharpening.</p>
         </div>
 
@@ -864,7 +872,7 @@
   calc();
 
   /* ---------- hollow finder ---------- */
-  var state = { kind:'hockey', level:'rec', feel:'balanced' };
+  var state = { kind:'hockey', level:'rec', feel:'balanced', ice:'average' };
   var REC = {
     hockey: {
       learning: {
@@ -925,10 +933,20 @@
   var hollowPath = document.getElementById('hollow-path');
 
   function recommend(){
-    var r = REC[state.kind][state.level][state.feel];
+    var r = REC[state.kind][state.level][state.feel].slice();
+    var iceNote = '';
+    if (state.ice === 'hard'){
+      r[0] = '1/2\u2033';
+      iceNote = ' Adjusted for your rink: hard, cold ice resists the edge, so we go a step deeper \u2014 1/2\u2033 bites and holds instead of skidding.';
+    } else if (state.ice === 'soft'){
+      r[0] = '5/8\u2033';
+      iceNote = ' Adjusted for your rink: soft, warm ice lets a deep hollow sink and drag, so we go a step shallower \u2014 5/8\u2033 glides instead of grabbing.';
+    } else if (state.ice === 'unsure'){
+      iceNote = ' Not sure about your rink\u2019s ice? Tell us where you play in your booking notes \u2014 rink ice profiles aren\u2019t published, so we\u2019re finding out rink by rink and will dial it in for you.';
+    }
     recSize.textContent = r[0];
     recName.textContent = r[1];
-    recWhy.textContent = r[2];
+    recWhy.textContent = r[2] + iceNote;
     var d = DEPTH[r[0]] || 94;
     hollowPath.setAttribute('d',
       'M60 70 L150 70 Q260 ' + (70 + d) + ' 370 70 L460 70 L460 92 L370 92 Q260 ' + (92 + d * 0.72) + ' 150 92 L60 92 Z');
@@ -947,6 +965,7 @@
   wireChips('chips-kind', 'kind', 'data-kind');
   wireChips('chips-level', 'level', 'data-level');
   wireChips('chips-feel', 'feel', 'data-feel');
+  wireChips('chips-ice', 'ice', 'data-ice');
   recommend();
 
   /* ---------- booking ---------- */
