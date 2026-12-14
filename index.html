@@ -210,6 +210,44 @@
   .blade-svg{margin-top:auto;padding-top:22px}
   .blade-svg figcaption{font-size:.85rem;color:#a9c6e2;margin-top:8px;text-align:center}
 
+  /* ---------- more hollows (coming soon) ---------- */
+  .more-hollows{
+    margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    padding:30px;box-shadow:0 8px 24px rgba(8,46,88,.07);
+  }
+  .more-hollows-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 16px;margin-bottom:8px}
+  .more-hollows-head h3{font-size:1.35rem;color:var(--navy)}
+  .soon-tag{
+    font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--ice);color:var(--bright);border-radius:999px;padding:4px 11px;white-space:nowrap;
+  }
+  .more-hollows>p{color:var(--muted);margin:0;max-width:46rem}
+  .more-hollows>p strong{color:var(--ink)}
+  .hollow-lineup{
+    list-style:none;margin:26px 0 0;padding:0;
+    display:grid;grid-template-columns:repeat(8,1fr);gap:14px;
+  }
+  .hollow-lineup li{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center;min-width:0}
+  .ring{
+    width:100%;max-width:104px;aspect-ratio:1;border-radius:50%;
+    display:grid;place-items:center;
+    font-family:"Oswald",sans-serif;font-weight:700;font-size:clamp(1.05rem,2.2vw,1.45rem);
+  }
+  .ring .ring-inner{
+    width:76%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;padding:2px;
+  }
+  .is-available .ring{background:var(--navy);color:#fff;border:3px solid var(--sky)}
+  .is-available .ring-inner{border:2px solid rgba(121,189,232,.75)}
+  .is-soon .ring{background:var(--ice-2);color:var(--muted);border:2.5px dashed var(--line)}
+  .is-soon .ring-inner{border:2px dashed var(--line)}
+  .hollow-status{font-size:.78rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;line-height:1.3}
+  .is-available .hollow-status{color:var(--bright)}
+  .is-soon .hollow-status{color:var(--muted);font-weight:600}
+  .lineup-scale{
+    display:flex;justify-content:space-between;gap:16px;margin-top:18px;padding-top:14px;
+    border-top:1px dashed var(--line);color:var(--muted);font-size:.88rem;font-weight:600;
+  }
+
   /* ---------- craft ---------- */
   .craft{background:var(--ice)}
   .craft-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center}
@@ -271,7 +309,8 @@
   @media (max-width:980px){
     .steps{grid-template-columns:1fr}
     .price-grid,.hollow-grid,.craft-grid,.book-grid{grid-template-columns:minmax(0,1fr)}
-    .menu,.versus,.panel,.hollow-result{min-width:0}
+    .menu,.versus,.panel,.hollow-result,.more-hollows{min-width:0}
+    .hollow-lineup{grid-template-columns:repeat(4,1fr);gap:18px 12px}
     .calc-grid{grid-template-columns:1fr 1fr}
     .calc-total{grid-column:1/-1}
     .price-flag{display:none}
@@ -284,7 +323,9 @@
     .hero::after{background:linear-gradient(180deg,rgba(5,31,61,.94),rgba(8,46,88,.78) 60%,rgba(8,46,88,.55))}
     .form-grid,.calc-grid{grid-template-columns:1fr}
     .menu{padding:6px 20px}
-    .panel,.calc,.book-form,.book-aside,.versus,.hollow-result{padding:24px 20px}
+    .panel,.calc,.book-form,.book-aside,.versus,.hollow-result,.more-hollows{padding:24px 20px}
+    .ring{font-size:1rem}
+    .hollow-status{font-size:.7rem}
     .towns .note{margin-left:0;width:100%}
     .menu-row{gap:10px}
     .menu-row .leader{display:none}
@@ -546,6 +587,52 @@
           </figure>
         </div>
       </div>
+
+      <div class="more-hollows">
+        <div class="more-hollows-head">
+          <h3>More hollows on the way</h3>
+          <span class="soon-tag">Coming soon</span>
+        </div>
+        <p>Right now we sharpen <strong>1/2&Prime;</strong> and <strong>5/8&Prime;</strong>. The rest of the lineup — <strong>3/8&Prime;, 7/16&Prime;, 9/16&Prime;, 3/4&Prime;, 7/8&Prime;, and 1&Prime;</strong> — is coming soon and isn’t bookable yet. Skate on one of those? Mention it in your booking notes and we’ll let you know when it lands.</p>
+        <ul class="hollow-lineup" aria-label="Hollow sizes: 1/2 inch and 5/8 inch available now; 3/8, 7/16, 9/16, 3/4, 7/8, and 1 inch coming soon">
+          <li class="is-soon">
+            <span class="ring" aria-hidden="true"><span class="ring-inner">3/8</span></span>
+            <span class="hollow-status">Coming soon</span>
+          </li>
+          <li class="is-soon">
+            <span class="ring" aria-hidden="true"><span class="ring-inner">7/16</span></span>
+            <span class="hollow-status">Coming soon</span>
+          </li>
+          <li class="is-available">
+            <span class="ring" aria-hidden="true"><span class="ring-inner">1/2</span></span>
+            <span class="hollow-status">Available now</span>
+          </li>
+          <li class="is-soon">
+            <span class="ring" aria-hidden="true"><span class="ring-inner">9/16</span></span>
+            <span class="hollow-status">Coming soon</span>
+          </li>
+          <li class="is-available">
+            <span class="ring" aria-hidden="true"><span class="ring-inner">5/8</span></span>
+            <span class="hollow-status">Available now</span>
+          </li>
+          <li class="is-soon">
+            <span class="ring" aria-hidden="true"><span class="ring-inner">3/4</span></span>
+            <span class="hollow-status">Coming soon</span>
+          </li>
+          <li class="is-soon">
+            <span class="ring" aria-hidden="true"><span class="ring-inner">7/8</span></span>
+            <span class="hollow-status">Coming soon</span>
+          </li>
+          <li class="is-soon">
+            <span class="ring" aria-hidden="true"><span class="ring-inner">1</span></span>
+            <span class="hollow-status">Coming soon</span>
+          </li>
+        </ul>
+        <div class="lineup-scale" aria-hidden="true">
+          <span>&larr; Deeper &middot; more bite</span>
+          <span>Shallower &middot; more glide &rarr;</span>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -626,6 +713,14 @@
                 <option>Not sure — recommend one</option>
                 <option selected>1/2″ (standard, more bite)</option>
                 <option>5/8″ (more glide)</option>
+                <optgroup label="More hollows — coming soon">
+                  <option disabled>3/8″ — coming soon</option>
+                  <option disabled>7/16″ — coming soon</option>
+                  <option disabled>9/16″ — coming soon</option>
+                  <option disabled>3/4″ — coming soon</option>
+                  <option disabled>7/8″ — coming soon</option>
+                  <option disabled>1″ — coming soon</option>
+                </optgroup>
               </select>
             </div>
             <div class="field">
@@ -674,7 +769,7 @@
         </details>
         <details>
           <summary>I don’t know my hollow. What should I ask for?<span class="plus">+</span></summary>
-          <div class="answer"><p>We offer two hollows. The 1/2″ is the standard most hockey and figure skaters grew up on, with more bite for stops and turns. The 5/8″ is shallower, for more glide and speed — stronger skaters chasing glide and most goalies start there. Try the hollow finder above, or pick “Not sure” on the form and we’ll set you up and record it for next time.</p></div>
+          <div class="answer"><p>We offer two hollows right now. The 1/2″ is the standard most hockey and figure skaters grew up on, with more bite for stops and turns. The 5/8″ is shallower, for more glide and speed — stronger skaters chasing glide and most goalies start there. More sizes (3/8″, 7/16″, 9/16″, 3/4″, 7/8″, and 1″) are coming soon but aren’t bookable yet. Try the hollow finder above, or pick “Not sure” on the form and we’ll set you up and record it for next time.</p></div>
         </details>
         <details>
           <summary>How often should skates be sharpened?<span class="plus">+</span></summary>
