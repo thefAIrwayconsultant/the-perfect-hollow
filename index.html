@@ -588,7 +588,7 @@
             <button type="button" class="chip" data-ice="soft" aria-pressed="false">Soft &amp; warm</button>
             <button type="button" class="chip" data-ice="unsure" aria-pressed="false">Not sure</button>
           </div>
-          <p style="color:var(--muted);margin:0 0 12px">Ice hardness changes the right radius: <strong>hard, cold ice</strong> resists your edge, so a deeper hollow (1/2&Prime;) bites and holds; <strong>soft, warm ice</strong> lets edges sink and drag, so a shallower hollow (5/8&Prime;) glides instead of grabbing. Rink ice profiles aren’t publicly available — tell us <strong>which rink you play at</strong> in your booking notes and we’ll find out, rink by rink, and keep it on file for your next sharpening.</p>
+          <p style="color:var(--muted);margin:0 0 12px">Ice hardness changes the right radius: <strong>hard, cold ice</strong> resists your edge, so a deeper hollow (1/2&Prime;) bites and holds; <strong>soft, warm ice</strong> lets edges sink and drag, so a shallower hollow (5/8&Prime;) glides instead of grabbing. Rink ice profiles aren’t publicly available — pick <strong>which rink you play at</strong> in the booking form below and we’ll find out, rink by rink, and keep it on file for your next sharpening.</p>
           <p style="color:var(--muted);margin:0">Already know which one you skate on? Pick 1/2&Prime; or 5/8&Prime; on the booking form — we’ll keep it on file for your next sharpening.</p>
         </div>
 
@@ -745,6 +745,18 @@
                   <option disabled>7/8″ — coming soon</option>
                   <option disabled>1″ — coming soon</option>
                 </optgroup>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-rink">Which rink do you play at?</label>
+              <select id="f-rink" name="rink">
+                <option>Not sure / a few different rinks</option>
+                <option>The Bog (Kingston)</option>
+                <option>Hobomock (Pembroke)</option>
+                <option>Pilgrim (Hingham)</option>
+                <option>Lovell Arena (Rockland)</option>
+                <option>Connell (Weymouth)</option>
+                <option>Another rink — I'll name it in the notes</option>
               </select>
             </div>
             <div class="field">
@@ -980,6 +992,7 @@
       'Pairs: ' + v('f-pairs'),
       'Skate type: ' + v('f-type'),
       'Hollow: ' + v('f-hollow'),
+      'Rink: ' + v('f-rink'),
       'Pickup day: ' + (v('f-when') || 'First available')
     ];
     if (v('f-notes')) lines.push('Notes: ' + v('f-notes'));
