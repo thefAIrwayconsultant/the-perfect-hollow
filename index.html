@@ -278,25 +278,6 @@
   .checklist span{color:var(--muted)}
 
 
-  /* ---------- season drive math ---------- */
-  var seasonRange = document.getElementById('season-count');
-  if (seasonRange){
-    var seasonCalc = function(){
-      var n = parseInt(seasonRange.value, 10);
-      var hours = Math.round(n * 40 / 60);
-      var miles = n * 13;
-      var gas = Math.round(miles / 20 * 3.49);
-      document.getElementById('season-out').textContent = n;
-      document.getElementById('m-hours').textContent = hours;
-      document.getElementById('m-trips').textContent = n;
-      document.getElementById('bar-diy-label').textContent = '≈' + hours + ' hrs of your season';
-      document.getElementById('bar-diy').style.width = Math.min(100, n / 40 * 100) + '%';
-    };
-    seasonRange.addEventListener('input', seasonCalc);
-    seasonCalc();
-  }
-
-  /* ---------- booking ---------- */
   .book-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:34px;align-items:start}
   .book-aside{background:var(--navy);color:#fff;border-radius:var(--radius);padding:32px}
   .book-aside h3{font-size:1.6rem;margin-bottom:12px}
@@ -535,7 +516,7 @@
       <div class="section-head">
         <div class="rule"></div>
         <h2>Rink-counter price. <span class="sky">Without the rink trip.</span></h2>
-        <p>Posted sharpening at Massachusetts rinks commonly runs $10–$12 a pair — plus your gas and your time. Ours is $12 with pickup and delivery already in the price.</p>
+        <p>Posted sharpening at Massachusetts rinks commonly runs $10–$12 a pair — plus the drive and the wait. Ours is $12 with pickup and delivery already in the price.</p>
       </div>
 
       <div class="price-grid">
@@ -623,7 +604,7 @@
           </div>
           <div class="calc-total" aria-live="polite">
             <div class="lbl">Your total</div>
-            <div class="amt" id="calc-amt">$16</div>
+            <div class="amt" id="calc-amt">$24</div>
           </div>
         </div>
         <p class="calc-note" id="calc-note"></p>
@@ -639,7 +620,7 @@
       <div class="section-head">
         <div class="rule"></div>
         <h2>The sharpening is $12. <span class="sky">The drive is the real price.</span></h2>
-        <p>Every rink-counter sharpening quietly bills you twice: once at the register, and once in gas, miles, and the better part of an hour you will never get back. We took the second bill off your plate.</p>
+        <p>Every rink-counter sharpening quietly bills you twice: once at the register, and once in drive time — the better part of an hour you will never get back. We took the second bill off your plate.</p>
       </div>
 
       <div class="drive-grid">
@@ -714,7 +695,7 @@
             <li>We track your hollow and your rink's ice</li>
             <li>No per-visit payments, no thinking about it</li>
           </ul>
-          <a class="btn btn-sky" href="#book">Join the season-pass waitlist</a>
+          <a class="btn btn-sky" href="#book" data-waitlist="Season pass waitlist — please let me know when it launches.">Join the season-pass waitlist</a>
         </div>
         <div class="pass">
           <span class="tag">For teams · coming soon</span>
@@ -727,7 +708,7 @@
             <li>Every player's hollow logged by name</li>
             <li>Coaches stop hearing about dull edges</li>
           </ul>
-          <a class="btn btn-outline" href="#book">Put my team on the list</a>
+          <a class="btn btn-outline" href="#book" data-waitlist="Team season plan waitlist — please let me know when it launches.">Put my team on the list</a>
         </div>
       </div>
 
@@ -1015,7 +996,7 @@
         </details>
         <details>
           <summary>What about new skates or rusty blades?<span class="plus">+</span></summary>
-          <div class="answer"><p>New steel needs a first sharpening to set the hollow, and rusty blades need the corrosion ground off before a clean edge is possible. Both are $12 a pair and come back ready to skate.</p></div>
+          <div class="answer"><p>New steel needs a first sharpening to set the hollow, and rusty blades need the corrosion ground off before a clean edge is possible. Both are $18 a pair and come back ready to skate.</p></div>
         </details>
       </div>
     </div>
@@ -1175,6 +1156,31 @@
   wireChips('chips-feel', 'feel', 'data-feel');
   wireChips('chips-ice', 'ice', 'data-ice');
   recommend();
+
+
+  /* ---------- season drive math ---------- */
+  var seasonRange = document.getElementById('season-count');
+  if (seasonRange){
+    var seasonCalc = function(){
+      var n = parseInt(seasonRange.value, 10);
+      var hours = Math.round(n * 40 / 60);
+      document.getElementById('season-out').textContent = n;
+      document.getElementById('m-hours').textContent = hours;
+      document.getElementById('m-trips').textContent = n;
+      document.getElementById('bar-diy-label').textContent = '\u2248' + hours + ' hrs of your season';
+      document.getElementById('bar-diy').style.width = Math.min(100, n / 40 * 100) + '%';
+    };
+    seasonRange.addEventListener('input', seasonCalc);
+    seasonCalc();
+  }
+
+  /* ---------- waitlist prefill ---------- */
+  document.querySelectorAll('[data-waitlist]').forEach(function(a){
+    a.addEventListener('click', function(){
+      var notes = document.getElementById('f-notes');
+      if (notes && !notes.value) notes.value = a.getAttribute('data-waitlist');
+    });
+  });
 
   /* ---------- booking ---------- */
   function bookingText(){
