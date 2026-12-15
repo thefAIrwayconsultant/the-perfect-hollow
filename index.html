@@ -288,8 +288,7 @@
       var gas = Math.round(miles / 20 * 3.49);
       document.getElementById('season-out').textContent = n;
       document.getElementById('m-hours').textContent = hours;
-      document.getElementById('m-miles').textContent = miles;
-      document.getElementById('m-gas').textContent = '$' + gas;
+      document.getElementById('m-trips').textContent = n;
       document.getElementById('bar-diy-label').textContent = '≈' + hours + ' hrs of your season';
       document.getElementById('bar-diy').style.width = Math.min(100, n / 40 * 100) + '%';
     };
@@ -427,6 +426,11 @@
   .care span{color:#c4dcf2;font-size:.94rem}
   @media(max-width:900px){.drive-grid,.pass-grid,.mcdavid{grid-template-columns:minmax(0,1fr)}.pass.featured{transform:none}.math-out{grid-template-columns:repeat(3,1fr)}}
 
+.tg-row{display:grid;grid-template-columns:150px 1fr 52px;gap:10px;align-items:center;margin:7px 0;font-size:.9rem;color:#dcecfb}
+  .tg-bar{height:12px;background:rgba(121,189,232,.22);border-radius:99px;overflow:hidden}
+  .tg-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--bright),var(--sky));border-radius:99px}
+  .tg-row b{color:#fff;text-align:right}
+  @media(max-width:560px){.tg-row{grid-template-columns:118px 1fr 48px;font-size:.82rem}}
 </style>
 </head>
 <body>
@@ -636,7 +640,7 @@
       <div class="drive-grid">
         <div class="route-card">
           <h3>Your usual route, mapped</h3>
-          <p>Measured from central Duxbury to the rinks our skaters call home — and back, because sharpening is always a round trip.</p>
+          <p>Drive times from central Duxbury to the rinks our skaters call home, in current traffic — and remember, sharpening is always a round trip.</p>
           <svg class="route-map" viewBox="0 0 560 350" role="img" aria-label="Stylized map showing round trips from home to The Bog, Hobomock, Pilgrim, Lovell Arena, Armstrong, Rockland Rink and Bavis">
             <path d="M90 235 C170 190 210 205 285 150" fill="none" stroke="#79bde8" stroke-width="3" stroke-dasharray="8 8"/>
             <path d="M90 235 C180 250 300 240 420 195" fill="none" stroke="#79bde8" stroke-width="3" stroke-dasharray="8 8" opacity=".75"/>
@@ -649,19 +653,30 @@
             <text x="90" y="232" text-anchor="middle" font-size="13" font-weight="800" fill="#051f3d">CENTRAL</text>
             <text x="90" y="248" text-anchor="middle" font-size="13" font-weight="800" fill="#051f3d">DUXBURY</text>
             <g font-size="15" font-weight="700" fill="#fff">
-              <circle cx="285" cy="150" r="9" fill="#fff"/><text x="302" y="146">The Bog · Kingston</text><text x="302" y="166" font-size="13" fill="#c4dcf2">≈10 mi round trip</text>
-              <circle cx="420" cy="195" r="9" fill="#fff"/><text x="437" y="191">Hobomock</text><text x="437" y="211" font-size="13" fill="#c4dcf2">≈16 mi round trip</text>
-              <circle cx="390" cy="70" r="9" fill="#fff"/><text x="407" y="66">Pilgrim · Hingham</text><text x="407" y="86" font-size="13" fill="#c4dcf2">≈35 mi round trip</text>
-              <circle cx="490" cy="250" r="9" fill="#fff"/><text x="415" y="240">Lovell · Rockland</text><text x="415" y="260" font-size="13" fill="#c4dcf2">≈33 mi round trip</text>
-              <circle cx="330" cy="325" r="9" fill="#fff"/><text x="347" y="321">Armstrong · Plymouth</text><text x="347" y="341" font-size="13" fill="#c4dcf2">≈25 mi round trip</text>
-              <circle cx="470" cy="150" r="9" fill="#fff"/><text x="395" y="140">Rockland Rink</text><text x="395" y="160" font-size="13" fill="#c4dcf2">≈31 mi round trip</text>
-              <circle cx="480" cy="105" r="9" fill="#fff"/><text x="425" y="95">Bavis · Rockland</text><text x="425" y="115" font-size="13" fill="#c4dcf2">≈34 mi round trip</text>
+              <circle cx="285" cy="150" r="9" fill="#fff"/><text x="302" y="146">The Bog · Kingston</text><text x="302" y="166" font-size="13" fill="#c4dcf2">≈14 min each way</text>
+              <circle cx="420" cy="195" r="9" fill="#fff"/><text x="437" y="191">Hobomock</text><text x="437" y="211" font-size="13" fill="#c4dcf2">≈18 min each way</text>
+              <circle cx="390" cy="70" r="9" fill="#fff"/><text x="407" y="66">Pilgrim · Hingham</text><text x="407" y="86" font-size="13" fill="#c4dcf2">≈28 min each way</text>
+              <circle cx="490" cy="250" r="9" fill="#fff"/><text x="415" y="240">Lovell · Rockland</text><text x="415" y="260" font-size="13" fill="#c4dcf2">≈29 min each way</text>
+              <circle cx="330" cy="325" r="9" fill="#fff"/><text x="347" y="321">Armstrong · Plymouth</text><text x="347" y="341" font-size="13" fill="#c4dcf2">≈23 min each way</text>
+              <circle cx="470" cy="150" r="9" fill="#fff"/><text x="395" y="140">Rockland Rink</text><text x="395" y="160" font-size="13" fill="#c4dcf2">≈29 min each way</text>
+              <circle cx="480" cy="105" r="9" fill="#fff"/><text x="425" y="95">Bavis · Rockland</text><text x="425" y="115" font-size="13" fill="#c4dcf2">≈30 min each way</text>
             </g>
           </svg>
           <div class="route-legend">
-            <span><b>One trip</b> from central Duxbury runs 10–35 miles round trip depending on the rink, plus parking, the counter line, and the wait.</span>
-            <span><b>Our route instead:</b> porch → our bench → your door, next day. Your odometer never moves.</span>
+            <span><b>One trip</b> runs 14–30 minutes each way depending on the rink and traffic, plus parking, the counter line, and the wait — then you drive it all again.</span>
+            <span><b>Our route instead:</b> porch → our bench → your door, next day. Your evening stays yours.</span>
           </div>
+          <div class="time-graph" aria-label="Typical one-way drive time from central Duxbury to each rink">
+            <p style="margin:18px 0 10px;font-weight:800;color:#fff">One-way drive time from central Duxbury</p>
+            <div class="tg-row"><span>The Bog · Kingston</span><div class="tg-bar"><i style="width:47%"></i></div><b>14 min</b></div>
+            <div class="tg-row"><span>Hobomock · Pembroke</span><div class="tg-bar"><i style="width:60%"></i></div><b>18 min</b></div>
+            <div class="tg-row"><span>Armstrong · Plymouth</span><div class="tg-bar"><i style="width:77%"></i></div><b>23 min</b></div>
+            <div class="tg-row"><span>Pilgrim · Hingham</span><div class="tg-bar"><i style="width:93%"></i></div><b>28 min</b></div>
+            <div class="tg-row"><span>Lovell · Rockland</span><div class="tg-bar"><i style="width:97%"></i></div><b>29 min</b></div>
+            <div class="tg-row"><span>Rockland Rink</span><div class="tg-bar"><i style="width:97%"></i></div><b>29 min</b></div>
+            <div class="tg-row"><span>Bavis · Rockland</span><div class="tg-bar"><i style="width:100%"></i></div><b>30 min</b></div>
+          </div>
+
         </div>
 
         <div class="math-card">
@@ -671,12 +686,12 @@
           <input type="range" id="season-count" min="4" max="40" step="1" value="20" aria-label="Sharpenings this season">
           <div class="math-out">
             <div><div class="n" id="m-hours">13</div><div class="l">hours back</div></div>
-            <div><div class="n" id="m-miles">260</div><div class="l">miles not driven</div></div>
-            <div><div class="n" id="m-gas">$45</div><div class="l">gas not burned</div></div>
+            <div><div class="n" id="m-trips">20</div><div class="l">round trips avoided</div></div>
+            <div><div class="n">40</div><div class="l">minutes saved per trip</div></div>
           </div>
           <div class="bar-row"><div class="bl"><span>DIY rink runs</span><span id="bar-diy-label">≈13 hrs of your season</span></div><div class="bar"><i id="bar-diy" style="width:100%"></i></div></div>
           <div class="bar-row"><div class="bl"><span>Porch pickup</span><span>about 2 minutes, total</span></div><div class="bar sky"><i style="width:3%"></i></div></div>
-          <p class="fineprint">Conservative math: based on the two closest rinks to central Duxbury (The Bog and Hobomock), ~13 miles and ~40 minutes door-to-door per round trip including the counter wait; gas at $3.49/gal and 20 mpg. Skate at Pilgrim, Lovell, or Bavis and the real numbers are roughly double.</p>
+          <p class="fineprint">Conservative math: based on the two closest rinks to central Duxbury (The Bog at ~14 minutes and Hobomock at ~18, each way in current traffic), ~40 minutes door-to-door per round trip including parking and the counter wait. Skate at Pilgrim, Lovell, Rockland, or Bavis and each trip runs closer to an hour.</p>
         </div>
       </div>
 
