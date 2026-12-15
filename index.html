@@ -431,6 +431,11 @@
   .tg-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--bright),var(--sky));border-radius:99px}
   .tg-row b{color:#fff;text-align:right}
   @media(max-width:560px){.tg-row{grid-template-columns:118px 1fr 48px;font-size:.82rem}}
+.map-wrap{position:relative;border-radius:14px;overflow:hidden;background:#0a2c50}
+  .map-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:.38;filter:grayscale(35%) contrast(1.05)}
+  .map-wrap::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,31,61,.88),rgba(5,31,61,.55) 55%,rgba(5,31,61,.78));pointer-events:none}
+  .map-wrap .route-map{position:relative;z-index:2}
+  .map-credit{position:relative;z-index:2;font-size:.72rem;color:#9fc6e8;margin:8px 2px 0}
 </style>
 </head>
 <body>
@@ -641,12 +646,16 @@
         <div class="route-card">
           <h3>Your usual route, mapped</h3>
           <p>Drive times from central Duxbury to the rinks our skaters call home, in current traffic — and remember, sharpening is always a round trip.</p>
-          <svg class="route-map" viewBox="0 0 560 400" role="img" aria-label="Drive times from central Duxbury to local rinks and Pure Hockey Kingston">
+          <div class="map-wrap">
+            <iframe title="Map of central Duxbury and surrounding rinks" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=-70.9600%2C41.9000%2C-70.6000%2C42.2300&amp;layer=mapnik"></iframe>
+            <svg class="route-map" viewBox="0 0 560 400" role="img" aria-label="Drive times from central Duxbury to local rinks and Pure Hockey Kingston">
             <path d="M92 200 C150 200 188 38 248 38" fill="none" stroke="#79bde8" stroke-width="3" stroke-dasharray="7 8" opacity="0.95"/><circle cx="248" cy="38" r="9" fill="#fff"/><text x="264" y="36" font-size="16" font-weight="700" fill="#fff">Pure Hockey / The Bog · Kingston</text><text x="264" y="56" font-size="14" fill="#c4dcf2">≈14 min each way</text><path d="M92 200 C150 200 216 92 276 92" fill="none" stroke="#79bde8" stroke-width="3" stroke-dasharray="7 8" opacity="0.87"/><circle cx="276" cy="92" r="9" fill="#fff"/><text x="292" y="90" font-size="16" font-weight="700" fill="#fff">Hobomock · Pembroke</text><text x="292" y="110" font-size="14" fill="#c4dcf2">≈18 min each way</text><path d="M92 200 C150 200 251 146 311 146" fill="none" stroke="#79bde8" stroke-width="3" stroke-dasharray="7 8" opacity="0.79"/><circle cx="311" cy="146" r="9" fill="#fff"/><text x="327" y="144" font-size="16" font-weight="700" fill="#fff">Armstrong · Plymouth</text><text x="327" y="164" font-size="14" fill="#c4dcf2">≈23 min each way</text><path d="M92 200 C150 200 286 200 346 200" fill="none" stroke="#79bde8" stroke-width="3" stroke-dasharray="7 8" opacity="0.71"/><circle cx="346" cy="200" r="9" fill="#fff"/><text x="362" y="198" font-size="16" font-weight="700" fill="#fff">Pilgrim · Hingham</text><text x="362" y="218" font-size="14" fill="#c4dcf2">≈28 min each way</text><path d="M92 200 C150 200 293 254 353 254" fill="none" stroke="#79bde8" stroke-width="3" stroke-dasharray="7 8" opacity="0.63"/><circle cx="353" cy="254" r="9" fill="#fff"/><text x="369" y="252" font-size="16" font-weight="700" fill="#fff">Lovell · Rockland</text><text x="369" y="272" font-size="14" fill="#c4dcf2">≈29 min each way</text><path d="M92 200 C150 200 293 308 353 308" fill="none" stroke="#79bde8" stroke-width="3" stroke-dasharray="7 8" opacity="0.55"/><circle cx="353" cy="308" r="9" fill="#fff"/><text x="369" y="306" font-size="16" font-weight="700" fill="#fff">Rockland Rink</text><text x="369" y="326" font-size="14" fill="#c4dcf2">≈29 min each way</text><path d="M92 200 C150 200 300 362 360 362" fill="none" stroke="#79bde8" stroke-width="3" stroke-dasharray="7 8" opacity="0.47"/><circle cx="360" cy="362" r="9" fill="#fff"/><text x="376" y="360" font-size="16" font-weight="700" fill="#fff">Bavis · Rockland</text><text x="376" y="380" font-size="14" fill="#c4dcf2">≈30 min each way</text>
             <circle cx="72" cy="200" r="34" fill="#79bde8"/>
             <text x="72" y="196" text-anchor="middle" font-size="13" font-weight="800" fill="#051f3d">CENTRAL</text>
             <text x="72" y="214" text-anchor="middle" font-size="13" font-weight="800" fill="#051f3d">DUXBURY</text>
           </svg>
+          </div>
+          <p class="map-credit">Map © OpenStreetMap contributors · drive times in current traffic</p>
           <div class="route-legend">
             <span><b>One trip</b> runs 14–30 minutes each way depending on the rink and traffic, plus parking, the counter line, and the wait — then you drive it all again.</span>
             <span><b>Our route instead:</b> porch → our bench → your door, next day. Your evening stays yours.</span>
