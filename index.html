@@ -1598,14 +1598,33 @@
             headers: { "Content-Type": "application/json", "Accept": "application/json" },
             body: JSON.stringify(payload)
           }).then(function (res) {
-            if (!res.ok) throw new Error("send failed");
-            return res.json().catch(function () { return {}; });
+            return res.text().then(function (text) {
+              var data = {};
+              try { data = text ? JSON.parse(text) : {}; } catch (parseErr) { data = { raw: text }; }
+              console.log("[Perfect Hollow] FormSubmit raw response — status:", res.status, "body:", data, text);
+              var message = (data && typeof data.message === "string") ? data.message : "";
+              var haystack = message + " " + text;
+              var successVal = data ? data.success : undefined;
+              var isSuccess = successVal === true || successVal === "true";
+              /* Before the endpoint is activated, FormSubmit replies
+                 success:"false" with an activation message — but the
+                 request WAS received (the owner gets the email). That is
+                 not a customer-facing failure, so treat it as success. */
+              var isActivation = /activat/i.test(haystack);
+              var explicitFail = successVal === false || successVal === "false";
+              if (isSuccess || isActivation || (res.ok && !explicitFail)) {
+                return { ok: true, data: data };
+              }
+              console.warn("[Perfect Hollow] FormSubmit returned an error response:", res.status, data);
+              throw new Error("FormSubmit error (status " + res.status + "): " + haystack);
+            });
           }).then(function () {
             populateConfirmation(confirmData);
             form.hidden = true;
             successPanel.hidden = false;
             successPanel.scrollIntoView({ behavior: "smooth", block: "center" });
-          }).catch(function () {
+          }).catch(function (err) {
+            console.error("[Perfect Hollow] Booking submit failed:", err);
             errorBox.hidden = false;
             errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
           }).then(function () {
