@@ -81,7 +81,7 @@
       p { margin: 0; }
       a { color: var(--sky-strong); }
       :focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; border-radius: 6px; }
-      section { scroll-margin-top: 84px; }
+      section { scroll-margin-top: calc(84px + env(safe-area-inset-top, 0px)); }
       .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
       .section { padding: 76px 0; }
       @media (max-width: 640px) { .section { padding: 54px 0; } }
@@ -112,6 +112,10 @@
       /* ---------- Header ---------- */
       .site-head {
         position: sticky; top: 0; z-index: 50;
+        /* Installed-app mode uses a translucent status bar over the page
+           (viewport-fit=cover), so pad the header below the notch/status
+           bar; this is 0 in a normal browser tab. */
+        padding-top: env(safe-area-inset-top, 0px);
         background: color-mix(in srgb, var(--navy-deep) 92%, transparent);
         backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
         border-bottom: 1px solid rgba(121,189,232,.25);
