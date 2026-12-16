@@ -408,13 +408,12 @@
       .copy-msg { margin-top: 12px; font-weight: 600; color: var(--good); font-size: .95rem; }
       .copy-msg[hidden] { display: none; }
       .form-fine { color: var(--muted); font-size: .88rem; margin-top: 14px; }
-      .form-error {
-        margin-top: 16px; background: #fdf0ec; border: 1.5px solid #d98a76; border-radius: 12px;
-        padding: 14px 16px; font-size: .96rem; color: #7c2d1c;
+      .form-validation {
+        margin-top: 14px; background: #fdf0ec; border: 1.5px solid #d98a76; border-radius: 10px;
+        padding: 10px 12px; font-size: .94rem; font-weight: 600; color: #7c2d1c;
       }
-      @media (prefers-color-scheme: dark) { .form-error { background: #3a1d16; border-color: #a85a45; color: #f3c4b4; } }
-      .form-error[hidden] { display: none; }
-      .form-error .btn { margin-top: 12px; }
+      @media (prefers-color-scheme: dark) { .form-validation { background: #3a1d16; border-color: #a85a45; color: #f3c4b4; } }
+      .form-validation[hidden] { display: none; }
       /* Full-screen confirmation takeover */
       .confirm-overlay {
         position: fixed; inset: 0; z-index: 200; overflow-y: auto; overscroll-behavior: contain;
@@ -1034,8 +1033,9 @@
               </ul>
               <p class="drop-note">Prefer to drop your skates off yourself? Drop-offs are always welcomed — just pick &ldquo;Drop-off&rdquo; as the service type and we&rsquo;ll coordinate a time in our reply.</p>
             </div>
-            <form class="form-card" id="book-form" novalidate action="https://formsubmit.co/hello@theperfecthollow.com" method="POST" target="ph-submit-frame">
+            <form class="form-card" id="book-form" novalidate action="https://formsubmit.co/hello@theperfecthollow.com" method="POST">
               <input type="text" name="_honey" id="bk-honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display: none;" />
+              <input type="hidden" name="_next" value="https://theperfecthollow.com/?booked=1" />
               <input type="hidden" name="_subject" id="bk-subject" value="" />
               <input type="hidden" name="_template" value="table" />
               <input type="hidden" name="_captcha" value="false" />
@@ -1134,14 +1134,9 @@
               <div class="form-actions">
                 <button type="submit" class="btn btn-sky" id="book-submit">Send my booking request</button>
               </div>
-              <div class="form-error" id="form-error" role="alert" hidden>
-                <p><strong>That didn&rsquo;t go through.</strong> Check your connection and tap send again — or email us directly at <a href="mailto:hello@theperfecthollow.com">hello@theperfecthollow.com</a> with your booking details copied below.</p>
-                <button type="button" class="btn btn-outline" id="copy-details">Copy my booking details</button>
-                <p class="copy-msg" id="copy-msg" hidden>Copied — paste it into your email to us.</p>
-              </div>
+              <p class="form-validation" id="form-validation" role="alert" hidden></p>
               <p class="form-fine">Submitting sends your request straight to <strong>hello@theperfecthollow.com</strong> and emails you a confirmation at the address above. No account, no prepaying — pay when your skates come back.</p>
             </form>
-            <iframe name="ph-submit-frame" id="ph-submit-frame" title="" aria-hidden="true" tabindex="-1" style="position: absolute; width: 0; height: 0; border: 0; overflow: hidden;"></iframe>
             <div class="confirm-overlay" id="book-success" hidden role="dialog" aria-modal="true" aria-labelledby="success-h">
               <div class="confirm-inner">
               <div class="tick-big" aria-hidden="true">&#10003;</div>
@@ -1659,37 +1654,19 @@
           }
         });
 
-        /* ============ Booking form ============ */
-        function bookingText() {
-          function v(id) { return document.getElementById(id).value.trim(); }
-          var hollowSel = document.getElementById("bk-hollow");
-          var hollow = hollowSel.options[hollowSel.selectedIndex].text;
-          var lines = [
-            "Pickup request — The Perfect Hollow",
-            "Name: " + v("bk-name"),
-            "Phone: " + v("bk-phone")
-          ];
-          if (v("bk-email")) lines.push("Email: " + v("bk-email"));
-          if (v("bk-address")) lines.push("Pickup address: " + v("bk-address"));
-          lines.push(
-            "Town: " + (currentTownGuess() || "Not specified"),
-            "Service: " + v("bk-service"),
-            "Pickup window: " + v("bk-window"),
-            "Pairs: " + v("bk-pairs"),
-            "Skate type: " + v("bk-type"),
-            "Hollow: " + hollow,
-            "Rink: " + v("bk-rink")
-          );
-          if (v("bk-notes")) lines.push("Notes: " + v("bk-notes"));
-          return lines.join("\n");
-        }
-
+        /* ============ Booking form (full-page POST + redirect back) ============ */
         var form = document.getElementById("book-form");
         var submitBtn = document.getElementById("book-submit");
-        var errorBox = document.getElementById("form-error");
+        var validationBox = document.getElementById("form-validation");
         var successPanel = document.getElementById("book-success");
-        var sending = false;
         var bookingCounter = 0;
+        function showValidation(msg) {
+          if (!validationBox) return;
+          validationBox.textContent = msg;
+          validationBox.hidden = false;
+          validationBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        function hideValidation() { if (validationBox) validationBox.hidden = true; }
         function showOverlay() {
           successPanel.hidden = false;
           successPanel.scrollTop = 0;
@@ -1789,47 +1766,61 @@
           renderConfirmationMap(data, geoState, geoPromise, seq);
         }
 
-        /* The form POSTs natively into the hidden iframe (no fetch, no CORS,
-           no response parsing). The frame's load event after the POST is the
-           success signal; its initial empty-document load is ignored because
-           no submission is in flight yet. */
-        var submitFrame = document.getElementById("ph-submit-frame");
-        var submitInFlight = false;
-        var submitTimer = null;
-        var pendingConfirm = null;
         var addrError = document.getElementById("addr-error");
-        submitFrame.addEventListener("load", function () {
-          if (!submitInFlight) return;
-          submitInFlight = false;
-          if (submitTimer) { clearTimeout(submitTimer); submitTimer = null; }
-          sending = false;
-          submitBtn.disabled = false;
-          submitBtn.textContent = "Send my booking request";
-          if (pendingConfirm) {
-            var pc = pendingConfirm;
-            pendingConfirm = null;
-            populateConfirmation(pc.data, pc.geoState, pc.geoPromise, pc.seq);
-            showOverlay();
-          }
-        });
 
+        /* After FormSubmit redirects back to /?booked=1, restore the booking
+           saved in sessionStorage and show the full-screen confirmation. */
+        (function restoreBookedConfirmation() {
+          try {
+            var params = new URLSearchParams(window.location.search);
+            if (!params.has("booked")) return;
+            var raw = sessionStorage.getItem("ph-booking");
+            /* Strip ?booked=1 from the URL either way so a refresh doesn't re-trigger. */
+            try { history.replaceState(null, "", window.location.pathname + window.location.hash); } catch (e) {}
+            if (!raw) return;
+            var stored = JSON.parse(raw);
+            if (!stored || !stored.name) return;
+            var data = {
+              name: stored.name || "",
+              phone: stored.phone || "",
+              email: stored.email || "",
+              address: stored.address || "",
+              town: stored.town || "Unknown",
+              service: stored.service || "",
+              windowLabel: stored.windowLabel || "",
+              windowShort: stored.windowShort || "",
+              pairs: stored.pairs || "",
+              type: stored.type || "",
+              hollow: stored.hollow || "",
+              rink: stored.rink || "",
+              notes: stored.notes || ""
+            };
+            var geoState = { settled: false, coords: null, town: data.town };
+            if (isFinite(stored.lat) && isFinite(stored.lon) && stored.lat !== null && stored.lon !== null) {
+              geoState.settled = true;
+              geoState.coords = { lat: parseFloat(stored.lat), lon: parseFloat(stored.lon) };
+            }
+            var geoPromise = Promise.resolve(geoState);
+            populateConfirmation(data, geoState, geoPromise, ++bookingCounter);
+            showOverlay();
+          } catch (e) { /* no stored booking — normal page load */ }
+        })();
         form.addEventListener("submit", function (e) {
-          if (sending) { e.preventDefault(); return; }
+          hideValidation();
           var name = document.getElementById("bk-name");
           var phone = document.getElementById("bk-phone");
           var email = document.getElementById("bk-email");
           var addressEl = document.getElementById("bk-address");
-          if (!name.value.trim()) { e.preventDefault(); name.focus(); name.reportValidity(); return; }
-          if (!phone.value.trim()) { e.preventDefault(); phone.focus(); phone.reportValidity(); return; }
-          if (!email.value.trim() || !email.checkValidity()) { e.preventDefault(); email.focus(); email.reportValidity(); return; }
+          if (!name.value.trim()) { e.preventDefault(); showValidation("Please add your name so we know whose skates these are."); name.focus(); return; }
+          if (!phone.value.trim()) { e.preventDefault(); showValidation("Please add a phone number so we can reach you about your pickup."); phone.focus(); return; }
+          if (!email.value.trim() || !email.checkValidity()) { e.preventDefault(); showValidation("Please add a valid email — that's where your confirmation goes."); email.focus(); return; }
           if (addressEl.value.trim().length < 6) {
             e.preventDefault();
             addressEl.setCustomValidity("Please enter your full pickup address — street and town.");
+            showValidation("Please enter your full pickup address — street and town.");
             addressEl.focus(); addressEl.reportValidity(); return;
           }
           addressEl.setCustomValidity("");
-          /* Service-area gate: a booking in a town we don't serve never
-             leaves the page. */
           var blockedTown = "";
           if (pickedAddr && pickedAddr.town && !isServiceTown(pickedAddr.town)) blockedTown = pickedAddr.town;
           if (!blockedTown) blockedTown = detectOutOfAreaTown(addressEl.value);
@@ -1865,75 +1856,53 @@
             type: selText("bk-type"),
             hollow: selText("bk-hollow"),
             rink: selText("bk-rink"),
-            notes: v("bk-notes")
+            notes: v("bk-notes"),
+            lat: (pickedAddr && isFinite(pickedAddr.lat)) ? pickedAddr.lat : null,
+            lon: (pickedAddr && isFinite(pickedAddr.lon)) ? pickedAddr.lon : null
           };
-          /* The geocode runs in parallel with the FormSubmit POST below — the
-             confirmation never waits on it. A picked suggestion already
-             carries its coordinates, so no geocode call happens at all. */
-          var geoState = { settled: false, coords: null, town: "" };
-          var geoPromise;
-          if (pickedAddr && isFinite(pickedAddr.lat) && isFinite(pickedAddr.lon)) {
-            geoState.settled = true;
-            geoState.coords = { lat: pickedAddr.lat, lon: pickedAddr.lon };
-            geoState.town = pickedAddr.town || "";
-            geoPromise = Promise.resolve(geoState);
-          } else {
-            geoPromise = geocodeAddress(confirmData.address).then(function (res) {
-              if (res) {
-                geoState.settled = true;
-                geoState.coords = { lat: res.lat, lon: res.lon };
-                geoState.town = res.town || "";
-              }
-              return geoState;
-            });
-          }
-          var bookingSeq = ++bookingCounter;
-          var autoResponse = "Thanks for booking with The Perfect Hollow!\n\nWe received your pickup request — here are the details you sent:\n\n" +
-            "Name: " + confirmData.name + "\n" +
-            "Pickup address: " + confirmData.address + "\n" +
-            "Town: " + confirmData.town + "\n" +
-            "Pickup window: " + confirmData.windowLabel + "\n" +
-            "Service: " + confirmData.service + "\n" +
-            "Pairs: " + confirmData.pairs + "\n" +
-            "Skate type: " + confirmData.type + "\n" +
-            "Hollow: " + confirmData.hollow + "\n" +
-            "Rink: " + confirmData.rink + "\n" +
-            "Phone: " + confirmData.phone + "\n" +
-            (confirmData.notes ? "Notes: " + confirmData.notes + "\n" : "") +
-            "\nWe'll follow up shortly to confirm your pickup window.\n\nWhat happens next:\n- Leave your skates in a bag with your name on it by the door or garage for your chosen morning or afternoon pickup — no need to be home.\n- We sharpen them to your hollow and return them next day to the same spot, on time, every time.\n- Pay on return — $12 per pair for hockey and goalie skates, cash or Venmo.\n\nQuestions or a change of plans? Just reply to this email.\n\n— The Perfect Hollow · Duxbury, MA";
-          /* Fill the hidden FormSubmit fields, then let the form POST
-             natively into the hidden iframe — the handler deliberately does
-             NOT preventDefault on the success path. The iframe's load event
-             (listener above) shows the confirmation; the 12-second timer is
-             the only failure path and lands on the friendly error panel. */
+          var autoResponse = [
+            "Thanks for booking with The Perfect Hollow!",
+            "",
+            "We received your pickup request — here are the details you sent:",
+            "",
+            "Name: " + confirmData.name,
+            "Pickup address: " + confirmData.address,
+            "Town: " + confirmData.town,
+            "Pickup window: " + confirmData.windowLabel,
+            "Service: " + confirmData.service,
+            "Pairs: " + confirmData.pairs,
+            "Skate type: " + confirmData.type,
+            "Hollow: " + confirmData.hollow,
+            "Rink: " + confirmData.rink,
+            "Phone: " + confirmData.phone,
+            (confirmData.notes ? "Notes: " + confirmData.notes : ""),
+            "",
+            "We'll follow up shortly to confirm your pickup window.",
+            "",
+            "What happens next:",
+            "- Leave your skates in a bag with your name on it by the door or garage for your chosen morning or afternoon pickup — no need to be home.",
+            "- We sharpen them to your hollow and return them next day to the same spot, on time, every time.",
+            "- Pay on return — $12 per pair for hockey and goalie skates, cash or Venmo.",
+            "",
+            "Questions or a change of plans? Just reply to this email.",
+            "",
+            "— The Perfect Hollow · Duxbury, MA"
+          ].join(String.fromCharCode(10));
           document.getElementById("bk-subject").value = subject;
           document.getElementById("bk-autoresponse").value = autoResponse;
           document.getElementById("bk-replyto").value = confirmData.email;
           document.getElementById("bk-town").value = townVal;
-
-          sending = true;
-          submitInFlight = true;
-          errorBox.hidden = true;
-          submitBtn.disabled = true;
+          /* Save the complete booking so the confirmation can be rebuilt
+             after FormSubmit redirects back to /?booked=1. Then ALLOW the
+             native full-page submit — no preventDefault, no fetch, no
+             iframe, no timeout. If FormSubmit itself fails it shows its
+             own page; there is no client-side error state anymore. */
+          try { sessionStorage.setItem("ph-booking", JSON.stringify(confirmData)); } catch (err) {}
           submitBtn.textContent = "Sending…";
-          pendingConfirm = { data: confirmData, geoState: geoState, geoPromise: geoPromise, seq: bookingSeq };
-          if (submitTimer) clearTimeout(submitTimer);
-          submitTimer = setTimeout(function () {
-            if (!submitInFlight) return;
-            submitInFlight = false;
-            pendingConfirm = null;
-            sending = false;
-            submitBtn.disabled = false;
-            submitBtn.textContent = "Send my booking request";
-            errorBox.hidden = false;
-            errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
-          }, 12000);
         });
 
         document.getElementById("confirm-close").addEventListener("click", function () {
           window.close();
-          /* Browsers block window.close() on tabs the page didn't open —
-             fall back to closing the confirmation and returning to the top. */
           setTimeout(function () {
             if (!window.closed) {
               hideOverlay();
@@ -1953,14 +1922,14 @@
         document.getElementById("book-another").addEventListener("click", function () {
           hideOverlay();
           bookingCounter++;
-          submitInFlight = false;
-          pendingConfirm = null;
-          if (submitTimer) { clearTimeout(submitTimer); submitTimer = null; }
+          try { sessionStorage.removeItem("ph-booking"); } catch (err) {}
+          hideValidation();
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Send my booking request"; }
           form.reset();
           pickedAddr = null;
           hideSuggest();
-          var addrEl = document.getElementById("bk-address");
-          if (addrEl) addrEl.setCustomValidity("");
+          var addrEl2 = document.getElementById("bk-address");
+          if (addrEl2) addrEl2.setCustomValidity("");
           var mw = document.getElementById("confirm-map-wrap");
           var mf = document.getElementById("confirm-map");
           if (mw) mw.hidden = true;
@@ -1969,29 +1938,6 @@
           currentConfirm = null;
           document.getElementById("book").scrollIntoView({ behavior: "smooth", block: "start" });
         });
-
-        document.getElementById("copy-details").addEventListener("click", function () {
-          var msg = document.getElementById("copy-msg");
-          var text = bookingText();
-          function done() {
-            msg.hidden = false;
-            setTimeout(function () { msg.hidden = true; }, 4000);
-          }
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
-          } else {
-            fallbackCopy(text); done();
-          }
-        });
-        function fallbackCopy(text) {
-          var ta = document.createElement("textarea");
-          ta.value = text;
-          ta.style.position = "fixed"; ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          try { document.execCommand("copy"); } catch (err) {}
-          document.body.removeChild(ta);
-        }
       })();
     </script>
   </body>
