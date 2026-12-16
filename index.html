@@ -871,10 +871,6 @@
               <p>1/2&Prime; or 5/8&Prime; hollow — most goalies start with 5/8&Prime;.</p>
               <div class="price">$12 <span>/ pair</span></div>
             </div>
-            <div class="pcard">
-              <h3>Figure skates</h3>
-              <p>1/2&Prime; or 5/8&Prime; hollow, inside &amp; outside edges preserved, toe picks untouched.</p>
-              <div class="price">$15 <span>/ pair</span></div>
             </div>
             <div class="pcard">
               <h3>First sharpening / rust rescue</h3>
@@ -917,7 +913,6 @@
                 <select id="calc-type">
                   <option value="hockey" selected>Hockey — $12 / pair</option>
                   <option value="goalie">Goalie — $12 / pair</option>
-                  <option value="figure">Figure — $15 / pair</option>
                   <option value="first">First sharpening / rust rescue — $18 / pair</option>
                 </select>
               </div>
@@ -1242,7 +1237,6 @@
                 <div class="chips" role="group" aria-labelledby="g-type">
                   <button type="button" class="chip" data-group="type" data-value="hockey" aria-pressed="true">Hockey</button>
                   <button type="button" class="chip" data-group="type" data-value="goalie" aria-pressed="false">Goalie</button>
-                  <button type="button" class="chip" data-group="type" data-value="figure" aria-pressed="false">Figure</button>
                 </div>
               </div>
               <div class="chip-group">
@@ -1428,7 +1422,6 @@
                   <select id="bk-type" name="Skate type">
                     <option>Hockey</option>
                     <option>Goalie</option>
-                    <option>Figure</option>
                     <option>A mix</option>
                   </select>
                 </div>
@@ -1542,7 +1535,7 @@
             </details>
             <details class="faq">
               <summary>I don&rsquo;t know my hollow. What should I ask for?</summary>
-              <p class="a">We offer two hollows right now. The <strong>1/2&Prime;</strong> is the standard most hockey and figure skaters grew up on, with more bite for stops and turns. The <strong>5/8&Prime;</strong> is shallower, for more glide and speed — stronger skaters chasing glide and most goalies start there. More sizes (3/8&Prime;, 7/16&Prime;, 9/16&Prime;, 11/16&Prime;, 3/4&Prime;, and 1&Prime;) are coming soon but aren&rsquo;t bookable yet. Try the hollow finder above, or pick &ldquo;Not sure&rdquo; on the form and we&rsquo;ll set you up and record it for next time.</p>
+              <p class="a">We offer two hollows right now. The <strong>1/2&Prime;</strong> is the standard most hockey skaters grew up on, with more bite for stops and turns. The <strong>5/8&Prime;</strong> is shallower, for more glide and speed — stronger skaters chasing glide and most goalies start there. More sizes (3/8&Prime;, 7/16&Prime;, 9/16&Prime;, 11/16&Prime;, 3/4&Prime;, and 1&Prime;) are coming soon but aren&rsquo;t bookable yet. Try the hollow finder above, or pick &ldquo;Not sure&rdquo; on the form and we&rsquo;ll set you up and record it for next time.</p>
             </details>
             <details class="faq">
               <summary>How often should skates be sharpened?</summary>
@@ -1634,11 +1627,10 @@
         "use strict";
 
         /* ============ Price calculator ============ */
-        var PRICES = { hockey: 12, goalie: 12, figure: 15, first: 18 };
+        var PRICES = { hockey: 12, goalie: 12, first: 18 };
         var TYPE_NAMES = {
           hockey: "hockey skates",
           goalie: "goalie skates",
-          figure: "figure skates",
           first: "first sharpening / rust rescue"
         };
         var calcType = document.getElementById("calc-type");
@@ -1737,9 +1729,6 @@
           if (state.type === "goalie") {
             return state.feel === "grip" ? "1/2" : "5/8";
           }
-          if (state.type === "figure") {
-            return (state.feel === "glide" && (state.level === "advanced" || state.level === "rec")) ? "5/8" : "1/2";
-          }
           /* hockey */
           if (state.feel === "grip") return "1/2";
           if (state.feel === "glide") return state.level === "learning" ? "1/2" : "5/8";
@@ -1749,7 +1738,6 @@
         function titleFor(rec) {
           if (rec === "1/2") return "The all-around standard";
           if (state.type === "goalie") return state.feel === "glide" ? "Slide and shuffle" : "The goalie starting point";
-          if (state.type === "figure") return "Glide for strong skaters";
           return "Glide & speed";
         }
 
@@ -1758,11 +1746,6 @@
             return rec === "5/8"
               ? "Goalies live on their inside edges — pushes, shuffles, and recoveries. A shallower 5/8″ hollow lets you slide across the crease without the edge catching, while still biting when you set for a shot."
               : "This is the grip end of the range: a deeper 1/2&Prime; hollow plants hard for pushes and holds through contact in the crease. Some butterfly-heavy goalies find it grabby — tell us if it feels sticky and we&rsquo;ll open it up.";
-          }
-          if (state.type === "figure") {
-            return rec === "5/8"
-              ? "For a stronger skater chasing glide, 5/8″ keeps the flow across the ice and softens the landing edge. If your jumps start to feel washy, drop back to 1/2″."
-              : "Figure blades live on clean, trustworthy edges for jumps, spins, and footwork. The 1/2″ hollow is the classic profile — secure landings and stops without giving up glide between elements.";
           }
           if (rec === "5/8") {
             return state.level === "advanced"
@@ -1825,7 +1808,7 @@
           var sel = document.getElementById("bk-hollow");
           sel.value = currentRec;
           var typeSel = document.getElementById("bk-type");
-          typeSel.value = state.type === "goalie" ? "Goalie" : state.type === "figure" ? "Figure" : "Hockey";
+          typeSel.value = state.type === "goalie" ? "Goalie" : "Hockey";
           document.getElementById("book").scrollIntoView({ behavior: "smooth", block: "start" });
         });
 
