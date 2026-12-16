@@ -180,21 +180,52 @@
         .hero-ctas { margin-top: 20px; }
         .hero-stats { margin-top: 24px; }
       }
-      @media (min-width: 860px) { .hero .wrap { padding-top: 96px; padding-bottom: 88px; } }
+      @media (min-width: 860px) { .hero .wrap { padding-top: 88px; padding-bottom: 64px; } }
       .hero .eyebrow { color: var(--sky); }
       .hero h1 { font-size: clamp(2.6rem, 9vw, 4.6rem); font-weight: 700; max-width: 12ch; }
       .hero h1 .sky { color: var(--sky); }
       .hero-copy { margin-top: 20px; font-size: 1.13rem; color: #dcecfb; max-width: 54ch; }
       .hero-copy strong { color: #fff; }
       .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-      .hero-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
+      .hero-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
       .hstat {
-        border: 1px solid rgba(121,189,232,.45); background: rgba(5,31,61,.55); border-radius: 14px;
-        padding: 10px 16px; font-weight: 600; font-size: .95rem; color: #eaf3fc;
+        border: 1px solid rgba(121,189,232,.45); background: rgba(5,31,61,.55); border-radius: 999px;
+        padding: 9px 14px; font-weight: 600; font-size: .92rem; color: #eaf3fc; line-height: 1.3;
       }
-      .hstat b { font-family: "Oswald", sans-serif; color: var(--sky); font-size: 1.05rem; margin-right: 6px; }
-      .hero-towns { margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(121,189,232,.3); color: #bcd6f2; font-size: .95rem; }
-      .hero-towns b { color: #fff; font-family: "Oswald", sans-serif; text-transform: uppercase; letter-spacing: .08em; font-size: .82rem; display: block; margin-bottom: 4px; }
+      .hstat b { font-family: "Oswald", sans-serif; color: var(--sky); font-size: 1rem; margin-right: 5px; }
+      /* Service area — two tiers, tight pill clusters */
+      .hero-service {
+        margin-top: 18px; padding: 16px;
+        background: rgba(5,31,61,.52); border: 1px solid rgba(121,189,232,.32); border-radius: 16px;
+      }
+      @media (min-width: 860px) {
+        .hero-service { display: grid; grid-template-columns: .82fr 1.38fr; gap: 0 26px; padding: 18px 20px; margin-top: 20px; }
+      }
+      .service-tier + .service-tier { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(121,189,232,.22); }
+      @media (min-width: 860px) {
+        .service-tier + .service-tier { margin-top: 0; padding-top: 0; border-top: none; border-left: 1px solid rgba(121,189,232,.22); padding-left: 26px; }
+      }
+      .service-label {
+        display: flex; align-items: center; gap: 8px;
+        font-family: "Oswald", sans-serif; text-transform: uppercase; letter-spacing: .09em;
+        font-size: .76rem; font-weight: 700; line-height: 1.35;
+      }
+      .service-label--included { color: var(--sky); }
+      .service-label--also { color: #dcecfb; }
+      .service-label--also .fee { color: #a9c3de; }
+      .service-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+      .service-dot--included { background: var(--sky); box-shadow: 0 0 0 3px rgba(121,189,232,.22); }
+      .service-dot--also { background: transparent; border: 2px solid rgba(188,214,242,.6); width: 7px; height: 7px; }
+      .town-pills { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+      .town-pills li { border-radius: 999px; line-height: 1.2; white-space: nowrap; }
+      .town-pills--included li {
+        background: rgba(121,189,232,.18); border: 1px solid rgba(121,189,232,.65);
+        color: #fff; font-weight: 700; font-size: .92rem; padding: 7px 12px;
+      }
+      .town-pills--also li {
+        background: rgba(255,255,255,.04); border: 1px solid rgba(188,214,242,.28);
+        color: #c8dcef; font-weight: 500; font-size: .88rem; padding: 6px 10px;
+      }
 
       /* ---------- Steps ---------- */
       .steps { display: grid; gap: 16px; margin-top: 38px; }
@@ -656,10 +687,11 @@
         .hero-copy { font-size: 1.02rem; line-height: 1.5; margin-top: 14px; }
         .hero-ctas { margin-top: 18px; gap: 10px; flex-wrap: nowrap; }
         .hero-ctas .btn { padding: 11px 15px; min-height: 48px; font-size: .84rem; white-space: nowrap; min-width: 0; }
-        .hero-stats { margin-top: 20px; gap: 8px; }
-        .hstat { padding: 8px 12px; font-size: .88rem; border-radius: 12px; }
+        .hero-stats { margin-top: 18px; gap: 7px; }
+        .hstat { padding: 8px 12px; font-size: .88rem; }
         .hstat b { font-size: .98rem; margin-right: 4px; }
-        .hero-towns { margin-top: 22px; padding-top: 16px; }
+        .hero-service { margin-top: 14px; padding: 14px; }
+        .hero .wrap { padding-bottom: 36px; }
       }
       @media (max-width: 380px) {
         .brand .bname { font-size: .84rem; }
@@ -723,15 +755,33 @@
             <a class="btn btn-ghost" href="#promise">Our service promise</a>
           </div>
           <div class="hero-stats">
-            <div class="hstat"><b>Morning &amp; evening</b> pickups &amp; deliveries</div>
+            <div class="hstat"><b>Morning &amp; evening runs</b> · pickups &amp; deliveries</div>
             <div class="hstat"><b>$12</b> per pair · pickup included</div>
             <div class="hstat"><b>No line</b> · no hoping · no scramble</div>
           </div>
-          <p class="hero-towns">
-            <b>We pick up in</b>
-            Duxbury · Marshfield · Kingston · Plymouth · Pembroke · Hanover · Scituate
-            <br />Pickup &amp; delivery included in Duxbury, Marshfield &amp; Kingston.
-          </p>
+          <div class="hero-service" aria-label="Service area and delivery pricing">
+            <div class="service-tier">
+              <p class="service-label service-label--included"><span class="service-dot service-dot--included" aria-hidden="true"></span> Pickup &amp; delivery included in the price</p>
+              <ul class="town-pills town-pills--included">
+                <li>Duxbury</li>
+                <li>Kingston</li>
+                <li>Marshfield</li>
+              </ul>
+            </div>
+            <div class="service-tier">
+              <p class="service-label service-label--also"><span class="service-dot service-dot--also" aria-hidden="true"></span> Also serving <span class="fee">— a small delivery fee may apply</span></p>
+              <ul class="town-pills town-pills--also">
+                <li>Plymouth</li>
+                <li>Pembroke</li>
+                <li>Hanover</li>
+                <li>Scituate</li>
+                <li>Rockland</li>
+                <li>Weymouth</li>
+                <li>Norwell</li>
+                <li>Halifax</li>
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -740,7 +790,7 @@
         <div class="wrap">
           <p class="eyebrow">How it works</p>
           <h2>We come to you. Twice a day.</h2>
-          <p class="lede">You&rsquo;re already driving rink to rink for practices, games, and siblings. Sharpening shouldn&rsquo;t be another errand — or a gamble at the pro shop counter. Book ahead and we handle the rest — your skates ride the next run out and come back on the one after.</p>
+          <p class="lede">You&rsquo;re already driving rink to rink for practices, games, and siblings. Sharpening shouldn&rsquo;t be another errand — or a gamble at the pro shop counter. Book and your skates ride the next run out — morning or evening — and come back on the one after.</p>
           <div class="steps">
             <div class="step">
               <span class="num">1</span>
