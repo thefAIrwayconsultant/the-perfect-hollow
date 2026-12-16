@@ -602,7 +602,7 @@
             <a class="btn btn-ghost" href="#promise">Our service promise</a>
           </div>
           <div class="hero-stats">
-            <div class="hstat"><b>Morning &amp; afternoon</b> pickups &amp; drop-offs</div>
+            <div class="hstat"><b>Morning &amp; afternoon</b> pickups &amp; deliveries</div>
             <div class="hstat"><b>$12</b> per pair · pickup included</div>
             <div class="hstat"><b>No line</b> · no hoping · no scramble</div>
           </div>
@@ -658,7 +658,7 @@
               </div>
               <div class="promise-item">
                 <h3>Morning &amp; afternoon runs</h3>
-                <p>Two pickup and drop-off runs a day, so sharpening fits <strong>your</strong> schedule — out in the morning before school and work, or in the afternoon before the evening skate. Tell us your game or practice time and we work backward from it.</p>
+                <p>Two pickup and delivery runs a day, so sharpening fits <strong>your</strong> schedule — out in the morning before school and work, or in the afternoon before the evening skate. Tell us your game or practice time and we work backward from it.</p>
               </div>
               <div class="promise-item">
                 <h3>White-glove handling</h3>
@@ -1023,7 +1023,7 @@
             <div class="before-card">
               <h3>Before you book</h3>
               <ul>
-                <li>Pick the run that fits your day — morning or afternoon pickup and drop-off, in the form.</li>
+                <li>Pick the run that fits your day — morning or afternoon pickup and delivery, in the form.</li>
                 <li>Leave skates in a bag with your name on it, by the door or garage.</li>
                 <li>You don&rsquo;t need to be home for pickup or delivery.</li>
                 <li>Skates come back next day, same spot — on time, every time.</li>
@@ -1031,7 +1031,7 @@
                 <li>Pay on return — cash or Venmo.</li>
                 <li>Game tomorrow morning? Say so in the notes and we&rsquo;ll do our best on a same-day rush.</li>
               </ul>
-              <p class="drop-note">Prefer to drop your skates off yourself? Drop-offs are always welcomed — just pick &ldquo;Drop-off&rdquo; as the service type and we&rsquo;ll coordinate a time in our reply.</p>
+              <p class="drop-note">Drop-off service coming soon — for now we pick up and deliver.</p>
             </div>
             <form class="form-card" id="book-form" novalidate action="https://formsubmit.co/hello@theperfecthollow.com" method="POST">
               <input type="text" name="_honey" id="bk-honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display: none;" />
@@ -1063,13 +1063,6 @@
                   </div>
                   <p class="addr-hint" id="addr-hint">Start typing and tap your address when it appears — suggestions only cover the towns we serve, and picking one pins your pickup spot on your confirmation map.</p>
                   <p class="addr-error" id="addr-error" role="alert" hidden></p>
-                </div>
-                <div class="field">
-                  <label for="bk-service">Service type</label>
-                  <select id="bk-service" name="Service">
-                    <option>Pickup &amp; delivery</option>
-                    <option>Drop-off</option>
-                  </select>
                 </div>
                 <div class="field">
                   <label for="bk-window">Pickup window</label>
@@ -1187,7 +1180,7 @@
             </details>
             <details class="faq">
               <summary>How fast do I get my skates back?</summary>
-              <p class="a">Next day, in almost every case. We run <strong>morning and afternoon pickups and drop-offs</strong> — pick the window that fits your day on the booking form, and we&rsquo;ll confirm it in our reply. Skates picked up one day come back the following day to the same spot. If you&rsquo;ve got a game or a lesson coming up fast, mention it in your booking notes and we&rsquo;ll try for a same-day rush.</p>
+              <p class="a">Next day, in almost every case. We run <strong>morning and afternoon pickups and deliveries</strong> — pick the window that fits your day on the booking form, and we&rsquo;ll confirm it in our reply. Skates picked up one day come back the following day to the same spot. If you&rsquo;ve got a game or a lesson coming up fast, mention it in your booking notes and we&rsquo;ll try for a same-day rush.</p>
             </details>
             <details class="faq">
               <summary>We have multiple skaters in the house. Is there a bulk discount?</summary>
@@ -1243,7 +1236,7 @@
             <p style="margin-top: 8px;">theperfecthollow.com · Pickup &amp; delivery included in Duxbury, Marshfield &amp; Kingston · $12 a pair · Morning &amp; afternoon pickups · Done on time, every time.</p>
           </div>
         </div>
-        <p class="foot-disclaimer"><strong style="color:#fff;">Please note:</strong> All sharpening is done at the customer&rsquo;s own risk. The Perfect Hollow is not liable for any damage to skates or blades, or for any injury resulting from the use of sharpened skates. All sales are final — no refunds. Drop-offs are always welcomed; mention it in your booking notes and we&rsquo;ll coordinate a time.</p>
+        <p class="foot-disclaimer"><strong style="color:#fff;">Please note:</strong> All sharpening is done at the customer&rsquo;s own risk. The Perfect Hollow is not liable for any damage to skates or blades, or for any injury resulting from the use of sharpened skates. All sales are final — no refunds. Drop-off service coming soon — for now we pick up and deliver.</p>
         <p class="foot-meta">&copy; 2026 The Perfect Hollow · Kolb Enterprises LLC</p>
       </div>
     </footer>
@@ -1849,7 +1842,7 @@
             email: v("bk-email"),
             address: v("bk-address"),
             town: townVal,
-            service: selText("bk-service"),
+            service: "Pickup & delivery",
             windowLabel: windowVal,
             windowShort: windowShort,
             pairs: selText("bk-pairs"),
