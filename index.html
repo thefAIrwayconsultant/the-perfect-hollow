@@ -889,8 +889,8 @@
           <p class="lede">Every rink-counter sharpening quietly bills you twice: once at the register, and once in drive time — the better part of an hour you will never get back. We took the second bill off your plate.</p>
 
           <div class="drive-panel">
-            <iframe class="drive-map" id="drive-map" title="" aria-hidden="true" tabindex="-1"
-              data-src="https://www.openstreetmap.org/export/embed.html?bbox=-70.99%2C41.90%2C-70.44%2C42.31&amp;layer=mapnik"></iframe>
+            <iframe class="drive-map" id="drive-map" title="" aria-hidden="true" tabindex="-1" loading="lazy"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=-70.99%2C41.90%2C-70.44%2C42.31&amp;layer=mapnik"></iframe>
             <div class="drive-wash" aria-hidden="true"></div>
             <div class="drive-inner">
               <h3>Your usual route, mapped</h3>
@@ -1465,24 +1465,11 @@
         calcTown.addEventListener("change", updateCalc);
         updateCalc();
 
-        /* ============ Drive-time map: load only when near the viewport ============ */
-        var driveMap = document.getElementById("drive-map");
-        function loadDriveMap() {
-          if (driveMap && driveMap.getAttribute("data-src")) {
-            driveMap.src = driveMap.getAttribute("data-src");
-            driveMap.removeAttribute("data-src");
-          }
-        }
-        if (driveMap) {
-          if ("IntersectionObserver" in window) {
-            var driveObserver = new IntersectionObserver(function (entries) {
-              if (entries[0].isIntersecting) { loadDriveMap(); driveObserver.disconnect(); }
-            }, { rootMargin: "600px 0px" });
-            driveObserver.observe(driveMap);
-          } else {
-            loadDriveMap();
-          }
-        }
+        /* ============ Drive-time map ============
+           The iframe carries its src directly in the markup with native
+           loading="lazy" (the same pattern as the confirmation map), so the
+           browser loads the OpenStreetMap embed as the panel nears the
+           viewport — no data-src / IntersectionObserver hand-off. */
 
         /* ============ Season slider ============ */
         var range = document.getElementById("season-range");
