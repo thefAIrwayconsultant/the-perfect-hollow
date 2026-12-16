@@ -483,6 +483,28 @@
       .confirm-map { display: block; width: 100%; height: 260px; border: 0; }
       @media (max-width: 640px) { .confirm-map { height: 230px; } }
       .map-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -88%); width: 54px; height: 62px; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(4,16,31,.45)); z-index: 2; }
+      .map-pin.pin-waiting { opacity: 0; transform: translate(-50%, -190%); }
+      .map-pin.pin-drop { animation: pinDrop .55s cubic-bezier(.28,.84,.42,1) forwards; }
+      @keyframes pinDrop {
+        0% { opacity: 0; transform: translate(-50%, -190%) scale(.92); }
+        55% { opacity: 1; transform: translate(-50%, -84%) scale(1); }
+        72% { opacity: 1; transform: translate(-50%, -97%) scale(1.02); }
+        88% { opacity: 1; transform: translate(-50%, -86%) scale(1); }
+        100% { opacity: 1; transform: translate(-50%, -88%) scale(1); }
+      }
+      .confirm-map { transition: opacity .35s ease; }
+      .send-status { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: .93rem; font-weight: 600; color: #bcd6f2 !important; margin-bottom: 14px !important; min-height: 24px; }
+      .send-status .send-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sky); flex: none; animation: sendPulse 1s ease-in-out infinite; }
+      .send-status.is-sent { color: #7ee2ae !important; }
+      .send-status.is-sent .send-dot { background: #2fbf71; animation: none; }
+      .send-status.is-sent .send-check { display: inline-grid !important; }
+      .send-status .send-check { display: none; width: 18px; height: 18px; border-radius: 50%; background: #2fbf71; color: #fff; place-items: center; flex: none; margin-left: -4px; }
+      .send-status.is-error { color: #f3c4b4 !important; }
+      .send-status.is-error .send-dot { background: #d97b63; animation: none; }
+      .send-retry { font: inherit; font-size: .88rem; font-weight: 700; background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.6); border-radius: 999px; padding: 6px 14px; min-height: 36px; cursor: pointer; }
+      .send-retry:hover { border-color: #fff; }
+      .send-retry[hidden] { display: none; }
+      @keyframes sendPulse { 0%, 100% { opacity: .35; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
       .map-pin-badge { width: 54px; height: 54px; border-radius: 50%; background: var(--navy-deep); border: 3px solid var(--sky); display: grid; place-items: center; }
       .map-pin::after { content: ""; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 10px solid var(--navy-deep); }
       .map-caption { position: absolute; left: 10px; bottom: 10px; z-index: 2; background: rgba(5,31,61,.92); color: #fff; font-size: .82rem; font-weight: 600; padding: 6px 10px; border-radius: 999px; max-width: calc(100% - 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
@@ -560,6 +582,10 @@
         html { scroll-behavior: auto; }
         .result.pulse { animation: none; }
         .btn, .vs-fill { transition: none; }
+        .map-pin.pin-drop { animation: none; opacity: 1; transform: translate(-50%, -88%); }
+        .map-pin.pin-waiting { opacity: 1; transform: translate(-50%, -88%); }
+        .send-status .send-dot { animation: none; }
+        .confirm-map { transition: none; }
       }
     </style>
   </head>
@@ -1137,6 +1163,7 @@
               <div class="confirm-inner">
               <div class="tick-big" aria-hidden="true">&#10003;</div>
               <h3 id="success-h" tabindex="-1">Request received — here&rsquo;s your confirmation</h3>
+              <p class="send-status" id="send-status" role="status" aria-live="polite"><span class="send-dot" aria-hidden="true"></span><span class="send-check" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 6.2 4.8 9 10 3.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="send-status-text">Sending your request&hellip;</span><button type="button" class="send-retry" id="send-retry" hidden>Try again</button></p>
               <p>Your pickup request is on its way to us, and a confirmation email is headed to <strong id="success-email">your inbox</strong>. This is exactly what you sent:</p>
               <div class="confirm-summary" id="confirm-summary" aria-label="Your booking details">
                 <h4>Your pickup request</h4>
@@ -1145,7 +1172,7 @@
               <div class="confirm-map-wrap" id="confirm-map-wrap" hidden>
                 <div class="map-skeleton" id="map-skeleton">Loading your pickup map&hellip;</div>
                 <iframe class="confirm-map" id="confirm-map" title="Map of your pickup address" loading="lazy" aria-label="Map showing your pickup address"></iframe>
-                <div class="map-pin" aria-hidden="true">
+                <div class="map-pin pin-waiting" aria-hidden="true">
                   <div class="map-pin-badge">
                     <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                       <path d="M10 10v18c0 2 1.2 3.8 3 4.6L38 42h12a2 2 0 0 0 2-2v-3.2c0-1.5-.8-2.9-2.1-3.6L36 26.5V10h-4v14.2l-14.2-6.4V10H10Z" fill="#79BDE8"/>
@@ -1647,6 +1674,7 @@
           if (confirmMapFrame.getAttribute("src")) {
             var sk = document.getElementById("map-skeleton");
             if (sk) sk.hidden = true;
+            confirmMapFrame.style.opacity = "1";
           }
         });
 
@@ -1673,6 +1701,7 @@
         function hideOverlay() {
           successPanel.hidden = true;
           document.body.style.overflow = "";
+          if (typeof clearMapTimers === "function") clearMapTimers();
         }
 
         function shortWindow(text) {
@@ -1708,49 +1737,113 @@
           });
           document.getElementById("confirm-rows").innerHTML = html;
         }
+        var mapAnimTimers = [];
+        function clearMapTimers() { mapAnimTimers.forEach(function (id) { clearTimeout(id); }); mapAnimTimers = []; }
+        function mapLater(fn, ms) { var id = setTimeout(fn, ms); mapAnimTimers.push(id); return id; }
+        function setSendStatus(state) {
+          var box = document.getElementById("send-status");
+          var txt = document.getElementById("send-status-text");
+          var retry = document.getElementById("send-retry");
+          if (!box || !txt) return;
+          box.classList.remove("is-sent", "is-error");
+          if (retry) retry.hidden = true;
+          if (state === "sent") {
+            box.classList.add("is-sent");
+            txt.textContent = "Request sent";
+          } else if (state === "error") {
+            box.classList.add("is-error");
+            txt.textContent = "Couldn\u2019t send \u2014 check connection and try again";
+            if (retry) retry.hidden = false;
+          } else {
+            txt.textContent = "Sending your request\u2026";
+          }
+        }
         function renderConfirmationMap(data, geoState, geoPromise, seq) {
+          clearMapTimers();
           var wrap = document.getElementById("confirm-map-wrap");
           var iframe = document.getElementById("confirm-map");
           var caption = document.getElementById("confirm-map-caption");
           var skeleton = document.getElementById("map-skeleton");
+          var pin = wrap ? wrap.querySelector(".map-pin") : null;
+          var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
           iframe.removeAttribute("src");
-          function setMap(lat, lon, exact) {
+          iframe.style.opacity = "0.35";
+          if (skeleton) { skeleton.hidden = false; skeleton.textContent = "Loading your pickup map\u2026"; }
+          if (pin) { pin.classList.remove("pin-drop"); pin.classList.add("pin-waiting"); }
+          wrap.hidden = false;
+          function targetCoords() {
+            if (geoState.coords) return { lat: geoState.coords.lat, lon: geoState.coords.lon, exact: true };
+            var tc = TOWN_COORDS[data.town] || (geoState.town ? TOWN_COORDS[geoState.town] : null);
+            if (tc) return { lat: tc[0], lon: tc[1], exact: false };
+            return null;
+          }
+          function setMap(lat, lon, dLon, dLat, captionText) {
             lat = parseFloat(lat); lon = parseFloat(lon);
             if (!isFinite(lat) || !isFinite(lon)) return;
-            var dLon = 0.012, dLat = 0.007;
             var bbox = (lon - dLon) + "," + (lat - dLat) + "," + (lon + dLon) + "," + (lat + dLat);
-            if (skeleton) skeleton.hidden = false;
+            iframe.style.opacity = "0.35";
             iframe.src = "https://www.openstreetmap.org/export/embed.html?bbox=" + encodeURIComponent(bbox) + "&layer=mapnik&marker=" + encodeURIComponent(lat + "," + lon);
+            if (captionText) caption.textContent = captionText;
+            wrap.hidden = false;
+          }
+          function exactCaption() {
             var parts = [];
-            if (exact && data.address) parts.push(data.address);
-            if (data.town && data.town !== "Unknown") parts.push(data.town + ", MA");
-            caption.textContent = exact ? (parts.join(" · ") || "Your pickup spot") : ((data.town || "Your town") + ", MA — town center");
-            wrap.hidden = false;
+            if (data.address) parts.push(data.address);
+            else if (data.town && data.town !== "Unknown") parts.push(data.town + ", MA");
+            return parts.join(" \u00b7 ") || "Your pickup spot";
           }
-          if (geoState.settled && geoState.coords) {
-            setMap(geoState.coords.lat, geoState.coords.lon, true);
-            return;
+          function dropPin() {
+            if (!pin) return;
+            pin.classList.remove("pin-drop");
+            pin.classList.add("pin-waiting");
+            void pin.offsetWidth;
+            pin.classList.remove("pin-waiting");
+            pin.classList.add("pin-drop");
           }
-          /* Instant fallback: the preloaded town center renders right away —
-             no waiting on the geocode. The exact-address pin swaps in when
-             the parallel geocode lands. */
-          var tc = TOWN_COORDS[data.town];
-          if (tc) {
-            setMap(tc[0], tc[1], false);
+          var streetApplied = false;
+          /* Stage 0 — wide South Shore view, immediately */
+          setMap(42.07, -70.71, 0.28, 0.24, "South Shore \u2014 finding your pickup\u2026");
+          if (reduced) {
+            var rc = targetCoords();
+            if (rc) {
+              streetApplied = true;
+              setMap(rc.lat, rc.lon, 0.012, 0.007, rc.exact ? exactCaption() : ((data.town || "Your town") + ", MA \u2014 town center"));
+              if (pin) { pin.classList.remove("pin-waiting"); pin.classList.add("pin-drop"); }
+            }
           } else {
-            caption.textContent = "Locating your pickup spot…";
-            if (skeleton) skeleton.hidden = false;
-            wrap.hidden = false;
+            /* Stage 1 — town view at ~500ms */
+            mapLater(function () {
+              if (seq !== bookingCounter) return;
+              var t = targetCoords();
+              if (t) setMap(t.lat, t.lon, 0.055, 0.038, (data.town && data.town !== "Unknown" ? data.town : "Your town") + ", MA");
+            }, 500);
+            /* Stage 2 — street-level view at ~1100ms */
+            mapLater(function () {
+              if (seq !== bookingCounter) return;
+              var t2 = targetCoords();
+              if (t2) {
+                streetApplied = true;
+                setMap(t2.lat, t2.lon, 0.012, 0.007, t2.exact ? exactCaption() : ((data.town || "Your town") + ", MA \u2014 town center"));
+              }
+            }, 1100);
+            /* Stage 3 — skate pin drops at ~1300ms */
+            mapLater(function () {
+              if (seq !== bookingCounter) return;
+              if (targetCoords()) dropPin();
+            }, 1300);
           }
           geoPromise.then(function () {
             if (seq !== bookingCounter) return;
             if (geoState.town && currentConfirm && currentConfirm.town === "Unknown") {
               currentConfirm.town = geoState.town;
+              data.town = geoState.town;
               renderConfirmRows();
             }
-            if (geoState.coords) {
-              setMap(geoState.coords.lat, geoState.coords.lon, true);
-            } else if (!tc) {
+            if (geoState.coords && streetApplied) {
+              /* Geocode landed after the street stage — re-run the final zoom to the precise point and re-drop the pin */
+              setMap(geoState.coords.lat, geoState.coords.lon, 0.012, 0.007, exactCaption());
+              mapLater(function () { if (seq === bookingCounter) dropPin(); }, 200);
+            } else if (!geoState.coords && !targetCoords()) {
               wrap.hidden = true;
             }
           });
@@ -1855,13 +1948,11 @@
 
           var submitError = document.getElementById("submit-error");
           if (submitError) submitError.hidden = true;
-          submitBtn.disabled = true;
-          submitBtn.textContent = "Sending…";
 
           /* Geocode state for the confirmation map — kept parallel to the
              send so it never adds to the time to confirmation. Picked
              addresses already carry exact coords; otherwise the preloaded
-             town center renders instantly and the exact pin refines it. */
+             town center is the zoom target and the exact pin refines it. */
           var seq = ++bookingCounter;
           var geoState = { settled: false, coords: null, town: townVal };
           var geoPromise;
@@ -1880,9 +1971,18 @@
             });
           }
 
-          /* Send via FormSubmit's AJAX endpoint with no-cors: the response
-             is opaque and never read — delivery has proven reliable, only
-             response-reading ever failed. The page never navigates. */
+          /* INSTANT confirmation: show the overlay right now (<300ms),
+             before any network wait. The send fires in parallel below. */
+          setSendStatus("sending");
+          populateConfirmation(confirmData, geoState, geoPromise, seq);
+          showOverlay();
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Send my booking request";
+
+          /* Send via FormSubmit's AJAX endpoint with no-cors, in the
+             background: the response is opaque and never read — delivery
+             has proven reliable, only response-reading ever failed.
+             The page never navigates and the customer never waits on it. */
           var formData;
           try { formData = new FormData(form); } catch (err) { formData = null; }
           var sendPromise;
@@ -1899,39 +1999,37 @@
               sendPromise = Promise.reject(err);
             }
           }
-          var sendSettled = false;
-          var sendFailedFast = false;
-          var trackedSend = sendPromise.then(function () {
-            sendSettled = true;
-            return "sent";
+          var sendDone = false;
+          var sendRaceTimer = setTimeout(function () {
+            if (!sendDone && seq === bookingCounter) setSendStatus("sent");
+          }, 3500);
+          sendPromise.then(function () {
+            sendDone = true;
+            clearTimeout(sendRaceTimer);
+            if (seq === bookingCounter) setSendStatus("sent");
           }, function () {
-            sendSettled = true;
-            sendFailedFast = true;
-            return "failed";
-          });
-          var raceTimeout = new Promise(function (resolve) {
-            setTimeout(function () { resolve("timeout"); }, 3500);
-          });
-          Promise.race([trackedSend, raceTimeout]).then(function (outcome) {
-            if (outcome === "failed") {
-              /* True offline / instant failure — small inline note only. */
-              submitBtn.disabled = false;
-              submitBtn.textContent = "Send my booking request";
-              if (submitError) {
-                submitError.textContent = "Couldn't send — check connection and try again";
-                submitError.hidden = false;
-              }
-              return;
+            sendDone = true;
+            clearTimeout(sendRaceTimer);
+            if (seq !== bookingCounter) return;
+            /* Instant reject (offline) — surface it in the overlay's
+               status line; Try again returns to the still-filled form. */
+            setSendStatus("error");
+            if (submitError) {
+              submitError.textContent = "Couldn\u2019t send \u2014 check connection and try again";
+              submitError.hidden = false;
             }
-            /* Fetch settled, or 3.5s elapsed with the request still
-               running in the background — show the confirmation now so
-               submit-to-confirmation stays under 5 seconds. */
-            populateConfirmation(confirmData, geoState, geoPromise, seq);
-            showOverlay();
-            submitBtn.disabled = false;
-            submitBtn.textContent = "Send my booking request";
           });
         });
+
+        var sendRetryBtn = document.getElementById("send-retry");
+        if (sendRetryBtn) {
+          sendRetryBtn.addEventListener("click", function () {
+            var se2 = document.getElementById("submit-error"); if (se2) se2.hidden = true;
+            hideOverlay();
+            var sb = document.getElementById("book-submit");
+            if (sb) sb.focus({ preventScroll: false });
+          });
+        }
 
         document.getElementById("confirm-close").addEventListener("click", function () {
           window.close();
@@ -1954,6 +2052,8 @@
         document.getElementById("book-another").addEventListener("click", function () {
           hideOverlay();
           bookingCounter++;
+          clearMapTimers();
+          setSendStatus("sending");
           var se = document.getElementById("submit-error"); if (se) se.hidden = true;
           hideValidation();
           if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Send my booking request"; }
@@ -1966,6 +2066,8 @@
           var mf = document.getElementById("confirm-map");
           if (mw) mw.hidden = true;
           if (mf) mf.removeAttribute("src");
+          var mp = mw ? mw.querySelector(".map-pin") : null;
+          if (mp) { mp.classList.remove("pin-drop"); mp.classList.add("pin-waiting"); }
           document.getElementById("confirm-rows").innerHTML = "";
           currentConfirm = null;
           document.getElementById("book").scrollIntoView({ behavior: "smooth", block: "start" });
