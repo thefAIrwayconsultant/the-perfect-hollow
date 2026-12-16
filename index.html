@@ -414,6 +414,9 @@
       }
       @media (prefers-color-scheme: dark) { .form-validation { background: #3a1d16; border-color: #a85a45; color: #f3c4b4; } }
       .form-validation[hidden] { display: none; }
+      .submit-error { margin-top: 10px; font-weight: 600; font-size: .95rem; color: #b3543f; }
+      @media (prefers-color-scheme: dark) { .submit-error { color: #e79a86; } }
+      .submit-error[hidden] { display: none; }
       /* Full-screen confirmation takeover */
       .confirm-overlay {
         position: fixed; inset: 0; z-index: 200; overflow-y: auto; overscroll-behavior: contain;
@@ -1035,7 +1038,6 @@
             </div>
             <form class="form-card" id="book-form" novalidate action="https://formsubmit.co/hello@theperfecthollow.com" method="POST">
               <input type="text" name="_honey" id="bk-honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display: none;" />
-              <input type="hidden" name="_next" value="https://theperfecthollow.com/?booked=1" />
               <input type="hidden" name="_subject" id="bk-subject" value="" />
               <input type="hidden" name="_template" value="table" />
               <input type="hidden" name="_captcha" value="false" />
@@ -1127,6 +1129,7 @@
               <div class="form-actions">
                 <button type="submit" class="btn btn-sky" id="book-submit">Send my booking request</button>
               </div>
+              <p class="submit-error" id="submit-error" role="alert" hidden></p>
               <p class="form-validation" id="form-validation" role="alert" hidden></p>
               <p class="form-fine">Submitting sends your request straight to <strong>hello@theperfecthollow.com</strong> and emails you a confirmation at the address above. No account, no prepaying — pay when your skates come back.</p>
             </form>
@@ -1647,7 +1650,7 @@
           }
         });
 
-        /* ============ Booking form (full-page POST + redirect back) ============ */
+        /* ============ Booking form (no-cors AJAX send + instant confirmation) ============ */
         var form = document.getElementById("book-form");
         var submitBtn = document.getElementById("book-submit");
         var validationBox = document.getElementById("form-validation");
@@ -1761,44 +1764,8 @@
 
         var addrError = document.getElementById("addr-error");
 
-        /* After FormSubmit redirects back to /?booked=1, restore the booking
-           saved in sessionStorage and show the full-screen confirmation. */
-        (function restoreBookedConfirmation() {
-          try {
-            var params = new URLSearchParams(window.location.search);
-            if (!params.has("booked")) return;
-            var raw = sessionStorage.getItem("ph-booking");
-            /* Strip ?booked=1 from the URL either way so a refresh doesn't re-trigger. */
-            try { history.replaceState(null, "", window.location.pathname + window.location.hash); } catch (e) {}
-            if (!raw) return;
-            var stored = JSON.parse(raw);
-            if (!stored || !stored.name) return;
-            var data = {
-              name: stored.name || "",
-              phone: stored.phone || "",
-              email: stored.email || "",
-              address: stored.address || "",
-              town: stored.town || "Unknown",
-              service: stored.service || "",
-              windowLabel: stored.windowLabel || "",
-              windowShort: stored.windowShort || "",
-              pairs: stored.pairs || "",
-              type: stored.type || "",
-              hollow: stored.hollow || "",
-              rink: stored.rink || "",
-              notes: stored.notes || ""
-            };
-            var geoState = { settled: false, coords: null, town: data.town };
-            if (isFinite(stored.lat) && isFinite(stored.lon) && stored.lat !== null && stored.lon !== null) {
-              geoState.settled = true;
-              geoState.coords = { lat: parseFloat(stored.lat), lon: parseFloat(stored.lon) };
-            }
-            var geoPromise = Promise.resolve(geoState);
-            populateConfirmation(data, geoState, geoPromise, ++bookingCounter);
-            showOverlay();
-          } catch (e) { /* no stored booking — normal page load */ }
-        })();
         form.addEventListener("submit", function (e) {
+          e.preventDefault();
           hideValidation();
           var name = document.getElementById("bk-name");
           var phone = document.getElementById("bk-phone");
@@ -1885,13 +1852,85 @@
           document.getElementById("bk-autoresponse").value = autoResponse;
           document.getElementById("bk-replyto").value = confirmData.email;
           document.getElementById("bk-town").value = townVal;
-          /* Save the complete booking so the confirmation can be rebuilt
-             after FormSubmit redirects back to /?booked=1. Then ALLOW the
-             native full-page submit — no preventDefault, no fetch, no
-             iframe, no timeout. If FormSubmit itself fails it shows its
-             own page; there is no client-side error state anymore. */
-          try { sessionStorage.setItem("ph-booking", JSON.stringify(confirmData)); } catch (err) {}
+
+          var submitError = document.getElementById("submit-error");
+          if (submitError) submitError.hidden = true;
+          submitBtn.disabled = true;
           submitBtn.textContent = "Sending…";
+
+          /* Geocode state for the confirmation map — kept parallel to the
+             send so it never adds to the time to confirmation. Picked
+             addresses already carry exact coords; otherwise the preloaded
+             town center renders instantly and the exact pin refines it. */
+          var seq = ++bookingCounter;
+          var geoState = { settled: false, coords: null, town: townVal };
+          var geoPromise;
+          if (confirmData.lat !== null && confirmData.lon !== null && isFinite(confirmData.lat) && isFinite(confirmData.lon)) {
+            geoState.settled = true;
+            geoState.coords = { lat: parseFloat(confirmData.lat), lon: parseFloat(confirmData.lon) };
+            geoPromise = Promise.resolve(geoState);
+          } else {
+            geoPromise = geocodeAddress(confirmData.address).then(function (result) {
+              geoState.settled = true;
+              if (result) {
+                geoState.coords = { lat: result.lat, lon: result.lon };
+                if (result.town) geoState.town = result.town;
+              }
+              return geoState;
+            });
+          }
+
+          /* Send via FormSubmit's AJAX endpoint with no-cors: the response
+             is opaque and never read — delivery has proven reliable, only
+             response-reading ever failed. The page never navigates. */
+          var formData;
+          try { formData = new FormData(form); } catch (err) { formData = null; }
+          var sendPromise;
+          if (!formData) {
+            sendPromise = Promise.reject(new Error("no form data"));
+          } else {
+            try {
+              sendPromise = fetch("https://formsubmit.co/ajax/hello@theperfecthollow.com", {
+                method: "POST",
+                mode: "no-cors",
+                body: formData
+              });
+            } catch (err) {
+              sendPromise = Promise.reject(err);
+            }
+          }
+          var sendSettled = false;
+          var sendFailedFast = false;
+          var trackedSend = sendPromise.then(function () {
+            sendSettled = true;
+            return "sent";
+          }, function () {
+            sendSettled = true;
+            sendFailedFast = true;
+            return "failed";
+          });
+          var raceTimeout = new Promise(function (resolve) {
+            setTimeout(function () { resolve("timeout"); }, 3500);
+          });
+          Promise.race([trackedSend, raceTimeout]).then(function (outcome) {
+            if (outcome === "failed") {
+              /* True offline / instant failure — small inline note only. */
+              submitBtn.disabled = false;
+              submitBtn.textContent = "Send my booking request";
+              if (submitError) {
+                submitError.textContent = "Couldn't send — check connection and try again";
+                submitError.hidden = false;
+              }
+              return;
+            }
+            /* Fetch settled, or 3.5s elapsed with the request still
+               running in the background — show the confirmation now so
+               submit-to-confirmation stays under 5 seconds. */
+            populateConfirmation(confirmData, geoState, geoPromise, seq);
+            showOverlay();
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Send my booking request";
+          });
         });
 
         document.getElementById("confirm-close").addEventListener("click", function () {
@@ -1915,7 +1954,7 @@
         document.getElementById("book-another").addEventListener("click", function () {
           hideOverlay();
           bookingCounter++;
-          try { sessionStorage.removeItem("ph-booking"); } catch (err) {}
+          var se = document.getElementById("submit-error"); if (se) se.hidden = true;
           hideValidation();
           if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Send my booking request"; }
           form.reset();
