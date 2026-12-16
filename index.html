@@ -7,7 +7,7 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.tile.openstreetmap.org https://www.openstreetmap.org; frame-src https://www.openstreetmap.org; connect-src 'self' https://formsubmit.co https://photon.komoot.io https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action https://formsubmit.co" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="theme-color" content="#082E58" />
-    <meta name="description" content="The Perfect Hollow — white-glove skate sharpening with morning & afternoon porch pickup in the Duxbury, MA area. No pro shop line. Skates done on time, every time. $12 a pair." />
+    <meta name="description" content="The Perfect Hollow — white-glove skate sharpening with morning &amp; evening porch pickup runs (8–10 AM and 6–8 PM) in the Duxbury, MA area. No pro shop line. Skates done on time, every time. $12 a pair." />
     <link rel="canonical" href="https://theperfecthollow.com/" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -35,7 +35,7 @@
       "url": "https://theperfecthollow.com/",
       "email": "hello@theperfecthollow.com",
       "priceRange": "$12-$95",
-      "description": "Expert skate sharpening with white-glove porch pickup and delivery in the Duxbury, MA area. Morning and afternoon pickup runs, 1/2\u2033 and 5/8\u2033 hollows, skates returned next day — done on time, every time.",
+      "description": "Expert skate sharpening with white-glove porch pickup and delivery in the Duxbury, MA area. Morning and evening pickup runs (8-10 AM and 6-8 PM), 1/2\u2033 and 5/8\u2033 hollows, skates back the same day or next morning — done on time, every time.",
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "Duxbury",
@@ -446,6 +446,14 @@
       .before-card ul li::before { content: ""; position: absolute; left: 2px; top: .52em; width: 9px; height: 9px; border-radius: 50%; background: var(--sky); }
       .before-card .drop-note { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(121,189,232,.35); font-size: .95rem; color: #bcd6f2; }
       .form-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 24px; }
+      .runs-note { color: var(--muted); font-size: .98rem; margin-top: 24px; max-width: 72ch; }
+      .run-line {
+        display: flex; align-items: flex-start; gap: 10px;
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+        padding: 12px 14px; margin-bottom: 18px; font-size: .96rem; line-height: 1.45;
+      }
+      .run-line .run-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--good); flex: none; margin-top: 7px; }
+      .run-line strong { color: var(--ink); }
       .form-grid { display: grid; gap: 16px; }
       @media (min-width: 640px) { .form-grid { grid-template-columns: 1fr 1fr; } .form-grid .full { grid-column: 1 / -1; } }
       .form-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
@@ -559,6 +567,9 @@
       }
       .confirm-map { transition: opacity .35s ease, transform .85s ease; transform-origin: center center; }
       .send-status { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: .93rem; font-weight: 600; color: #bcd6f2 !important; margin-bottom: 14px !important; min-height: 24px; }
+      .pending-note { color: #bcd6f2; font-size: .95rem; margin: -6px 0 14px; }
+      .pending-note strong { color: #fff; }
+      .pending-note[hidden] { display: none; }
       .send-status .send-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sky); flex: none; animation: sendPulse 1s ease-in-out infinite; }
       .send-status.is-sent { color: #7ee2ae !important; }
       .send-status.is-sent .send-dot { background: #2fbf71; animation: none; }
@@ -703,7 +714,7 @@
           <p class="hero-copy">
             Most players sharpen at the rink — hoping the pro shop line isn&rsquo;t already stacked with
             teammates <em>and</em> the other team before the same game. We take that gamble away.
-            Leave your skates on the porch for a <strong>morning or afternoon pickup</strong>, we sharpen them
+            Leave your skates on the porch for a <strong>morning or evening pickup</strong>, we sharpen them
             to your <strong>1/2&Prime; or 5/8&Prime; hollow</strong>, and they&rsquo;re back before you need them —
             <strong>sharp before you ever leave the house</strong>.
           </p>
@@ -712,7 +723,7 @@
             <a class="btn btn-ghost" href="#promise">Our service promise</a>
           </div>
           <div class="hero-stats">
-            <div class="hstat"><b>Morning &amp; afternoon</b> pickups &amp; deliveries</div>
+            <div class="hstat"><b>Morning &amp; evening</b> pickups &amp; deliveries</div>
             <div class="hstat"><b>$12</b> per pair · pickup included</div>
             <div class="hstat"><b>No line</b> · no hoping · no scramble</div>
           </div>
@@ -729,12 +740,12 @@
         <div class="wrap">
           <p class="eyebrow">How it works</p>
           <h2>We come to you. Twice a day.</h2>
-          <p class="lede">You&rsquo;re already driving rink to rink for practices, games, and siblings. Sharpening shouldn&rsquo;t be another errand — or a gamble at the pro shop counter. Pick a morning or afternoon run and we handle the rest.</p>
+          <p class="lede">You&rsquo;re already driving rink to rink for practices, games, and siblings. Sharpening shouldn&rsquo;t be another errand — or a gamble at the pro shop counter. Book ahead and we handle the rest — your skates ride the next run out and come back on the one after.</p>
           <div class="steps">
             <div class="step">
               <span class="num">1</span>
-              <h3>Book a morning or afternoon pickup</h3>
-              <p>Tell us how many pairs, your hollow, and which run fits your day — <strong>morning or afternoon</strong> — then leave the skates <strong>on your porch or by the garage</strong> in a bag with your name on it. No need to be home.</p>
+              <h3>Book a pickup</h3>
+              <p>Tell us how many pairs and your hollow, then leave the skates <strong>on your porch or by the garage</strong> in a bag with your name on it. No need to be home — your skates ride the <strong>next run out</strong>, and your confirmation shows exactly when.</p>
             </div>
             <div class="step">
               <span class="num">2</span>
@@ -744,9 +755,10 @@
             <div class="step">
               <span class="num">3</span>
               <h3>Back before you need them</h3>
-              <p>Your skates return <strong>next day — on time, every time</strong> — to the same spot, ready for practice, the game, or the pond. You know they&rsquo;re sharp before you leave the house. Pay when they&rsquo;re back — cash or Venmo.</p>
+              <p>Your skates come back <strong>on the run after pickup — that evening for morning pickups, the next morning for evening ones</strong> — to the same spot, ready for practice, the game, or the pond. You know they&rsquo;re sharp before you leave the house. Pay when they&rsquo;re back — cash or Venmo.</p>
             </div>
           </div>
+          <p class="runs-note">Two runs a day — morning 8–10 and evening 6–8. Book ahead and your skates ride the next run out and come back on the one after.</p>
         </div>
       </section>
 
@@ -767,8 +779,8 @@
                 <p>Parents are already driving sibling to sibling, rink to rink. One porch pickup covers <strong>every pair in the house</strong> — different kids, different teams, different rinks — and you know each pair is sharp before anyone leaves.</p>
               </div>
               <div class="promise-item">
-                <h3>Morning &amp; afternoon runs</h3>
-                <p>Two pickup and delivery runs a day, so sharpening fits <strong>your</strong> schedule — out in the morning before school and work, or in the afternoon before the evening skate. Tell us your game or practice time and we work backward from it.</p>
+                <h3>Morning &amp; evening runs</h3>
+                <p>Two pickup and delivery runs a day — <strong>morning 8–10 and evening 6–8</strong> — so sharpening fits <strong>your</strong> schedule: out in the morning, back that evening; out in the evening, back the next morning. Tell us your game or practice time and we work backward from it.</p>
               </div>
               <div class="promise-item">
                 <h3>White-glove handling</h3>
@@ -829,7 +841,7 @@
               <div class="math-row head"><span></span><span>Typical MA rink counter</span><span>The Perfect Hollow</span></div>
               <div class="math-row"><span class="lbl">Sharpening</span><span class="them">$10&ndash;$12 / pair</span><span class="us">$12 / pair</span></div>
               <div class="math-row"><span class="lbl">Getting there</span><span class="them">You drive, you wait</span><span class="us">Pickup &amp; delivery included*</span></div>
-              <div class="math-row"><span class="lbl">Turnaround</span><span class="them">Same day, if you wait around</span><span class="us">Next day, at your door</span></div>
+              <div class="math-row"><span class="lbl">Turnaround</span><span class="them">Same day, if you wait around</span><span class="us">Same day or next morning, at your door</span></div>
             </div>
             <p class="math-note">A family of three pays <strong>$30 with the bundle</strong> — about the same as an $11-a-pair rink counter, minus the hour of driving and waiting.</p>
           </div>
@@ -907,7 +919,7 @@
               </div>
               <div class="drive-foot">
                 <div class="df"><strong>One trip</strong> runs 14&ndash;30 minutes each way depending on the rink and traffic, plus parking, the counter line, and the wait — then you drive it all again.</div>
-                <div class="df"><strong>Our route instead</strong> porch &rarr; our bench &rarr; your door, next day. Your evening stays yours.</div>
+                <div class="df"><strong>Our route instead</strong> porch &rarr; our bench &rarr; your door, back on the very next run. Your evening stays yours.</div>
               </div>
               <p class="drive-credit">Map &copy; OpenStreetMap contributors · Drive times in current traffic</p>
             </div>
@@ -956,7 +968,7 @@
             <div>
               <p class="eyebrow" style="margin-bottom: 8px;">Membership — coming soon</p>
               <h3>Members never think about sharpening again.</h3>
-              <p>That&rsquo;s where this is headed: regular morning &amp; afternoon pickups on your family&rsquo;s rhythm, every skater&rsquo;s hollow on file, and priority slots before big games — <strong>no booking scramble, no pro shop line, no dull edges, ever</strong>. Memberships launch once our commercial setup is in place. Nothing is sold today — join the waitlist and you&rsquo;ll be first in.</p>
+              <p>That&rsquo;s where this is headed: regular morning &amp; evening pickups on your family&rsquo;s rhythm, every skater&rsquo;s hollow on file, and priority slots before big games — <strong>no booking scramble, no pro shop line, no dull edges, ever</strong>. Memberships launch once our commercial setup is in place. Nothing is sold today — join the waitlist and you&rsquo;ll be first in.</p>
             </div>
             <button type="button" class="btn btn-navy waitlist-btn" data-note="Membership waitlist — please add me to the membership waitlist (season pass / team plan updates).">Join the membership waitlist</button>
           </div>
@@ -967,8 +979,8 @@
               <h3>Single pickup</h3>
               <div class="pprice">$12 <span>per pair, pickup &amp; delivery included</span></div>
               <ul>
-                <li>Morning or afternoon pickup — your choice</li>
-                <li>Next-day turnaround, on time every time</li>
+                <li>Next run out — morning 8–10 or evening 6–8</li>
+                <li>Back on the following run — same day or next morning</li>
                 <li>Your hollow, on file for next time</li>
                 <li>Book whenever the edges feel tired</li>
               </ul>
@@ -979,7 +991,7 @@
               <h3>Season pass</h3>
               <div class="pprice">Soon <span>one upfront price for the whole season — launching once our commercial setup is in place</span></div>
               <ul>
-                <li>Priority morning &amp; afternoon pickup windows, all season</li>
+                <li>Priority pickup windows on both daily runs, all season</li>
                 <li>First claim on rush slots before big games</li>
                 <li>We track your hollow and your rink&rsquo;s ice</li>
                 <li>No per-visit payments, no thinking about it — members never think about sharpening again</li>
@@ -1127,19 +1139,19 @@
       <section class="section" id="book" style="padding-top: 10px;">
         <div class="wrap">
           <p class="eyebrow">Book a pickup</p>
-          <h2>Book a morning or afternoon pickup</h2>
-          <p class="lede">Fill this in and send it right from this page — no email app, no phone tag. You&rsquo;ll get a confirmation email straight away, and we&rsquo;ll follow up to lock in your pickup window. Skates done on time, every time.</p>
+          <h2>Book a pickup</h2>
+          <p class="lede">Fill this in and send it right from this page — no email app, no phone tag. You&rsquo;ll get a confirmation email straight away showing your pickup and return windows. Skates done on time, every time.</p>
           <div class="book-grid">
             <div class="before-card">
               <h3>Before you book</h3>
               <ul>
-                <li>Pick the run that fits your day — morning or afternoon pickup and delivery, in the form.</li>
+                <li>Two runs a day — morning 8–10, evening 6–8. Your skates ride the next run out, and the form shows your pickup and return windows before you send.</li>
                 <li>Leave skates in a bag with your name on it, by the door or garage.</li>
                 <li>You don&rsquo;t need to be home for pickup or delivery.</li>
-                <li>Skates come back next day, same spot — on time, every time.</li>
+                <li>Skates come back on the run after pickup — morning pickups return that evening, evening pickups the next morning — same spot, on time, every time.</li>
                 <li>Multiple pairs? Send them together — family bundle and 10-pack bulk discounts apply in one pickup.</li>
                 <li>Pay on return — cash or Venmo.</li>
-                <li>Game tomorrow morning? Say so in the notes and we&rsquo;ll do our best on a same-day rush.</li>
+                <li>Early game tomorrow? Say so in the notes and we&rsquo;ll do our best to get you back in time.</li>
               </ul>
               <p class="drop-note">Drop-off service coming soon — for now we pick up and deliver.</p>
             </div>
@@ -1151,6 +1163,13 @@
               <input type="hidden" name="_autoresponse" id="bk-autoresponse" value="" />
               <input type="hidden" name="_replyto" id="bk-replyto" value="" />
               <input type="hidden" name="Town" id="bk-town" value="" />
+              <input type="hidden" name="Pickup window" id="bk-pickup-window" value="" />
+              <input type="hidden" name="Delivery window" id="bk-delivery-window" value="" />
+              <input type="hidden" id="bk-availability" value="" />
+              <div class="run-line" role="status">
+                <span class="run-dot" aria-hidden="true"></span>
+                <span><strong>Pickup:</strong> <span id="run-pickup">the next run out</span> &middot; <strong>Back to you:</strong> <span id="run-delivery">the run after</span></span>
+              </div>
               <div class="form-grid">
                 <div class="field">
                   <label for="bk-name">Your name <span class="req" aria-hidden="true">*</span></label>
@@ -1172,14 +1191,6 @@
                   </div>
                   <p class="addr-hint" id="addr-hint">Start typing and tap your address when it appears — suggestions only cover the towns we serve, and picking one pins your pickup spot on your confirmation map.</p>
                   <p class="addr-error" id="addr-error" role="alert" hidden></p>
-                </div>
-                <div class="field">
-                  <label for="bk-window">Pickup window</label>
-                  <select id="bk-window" name="Pickup window">
-                    <option>Morning pickup</option>
-                    <option>Afternoon pickup</option>
-                    <option>Either — whatever&rsquo;s fastest</option>
-                  </select>
                 </div>
                 <div class="field">
                   <label for="bk-pairs">How many pairs?</label>
@@ -1245,6 +1256,7 @@
               <div class="tick-big" aria-hidden="true">&#10003;</div>
               <h3 id="success-h" tabindex="-1">Request received — here&rsquo;s your confirmation</h3>
               <p class="send-status" id="send-status" role="status" aria-live="polite"><span class="send-dot" aria-hidden="true"></span><span class="send-check" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 6.2 4.8 9 10 3.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="send-status-text">Sending your request&hellip;</span><button type="button" class="send-retry" id="send-retry" hidden>Try again</button></p>
+              <p class="pending-note" id="pending-note" hidden>We reply to <strong id="pending-email">your email</strong> — usually within the hour.</p>
               <div class="confirm-map-wrap" id="confirm-map-wrap" hidden>
                 <div class="map-skeleton" id="map-skeleton">Loading your pickup map&hellip;</div>
                 <iframe class="confirm-map" id="confirm-map" title="Map of your pickup address" loading="lazy" aria-label="Map showing your pickup address"></iframe>
@@ -1260,7 +1272,7 @@
                 <h4>Your pickup request</h4>
                 <dl class="confirm-rows" id="confirm-rows"></dl>
               </div>
-              <p>We&rsquo;ll follow up shortly to confirm your pickup window. Leave your skates in a bag with your name on it by the door or garage — you don&rsquo;t need to be home. They&rsquo;ll be back next day, same spot, on time every time.</p>
+              <p>We&rsquo;ll follow up shortly to confirm. Leave your skates in a bag with your name on it by the door or garage — you don&rsquo;t need to be home. <span id="confirm-return-line">They&rsquo;ll be back on the next run, same spot, on time every time.</span></p>
               <div class="confirm-bottom-sentinel" id="confirm-bottom-sentinel" aria-hidden="true"></div>
               <div class="confirm-actions" id="confirm-actions">
                 <button type="button" class="btn btn-sky" id="book-another">Schedule another sharpening</button>
@@ -1285,7 +1297,7 @@
             </details>
             <details class="faq">
               <summary>How fast do I get my skates back?</summary>
-              <p class="a">Next day, in almost every case. We run <strong>morning and afternoon pickups and deliveries</strong> — pick the window that fits your day on the booking form, and we&rsquo;ll confirm it in our reply. Skates picked up one day come back the following day to the same spot. If you&rsquo;ve got a game or a lesson coming up fast, mention it in your booking notes and we&rsquo;ll try for a same-day rush.</p>
+              <p class="a">Fast — usually the same day. We run <strong>two pickup and delivery runs a day, morning 8–10 and evening 6–8</strong>. Book ahead and your skates ride the next run out and come back on the one after: morning pickups are back that evening, evening pickups are back the next morning, always to the same spot. Your confirmation shows both windows — the booking form shows them before you even send it. If you&rsquo;ve got a game or a lesson coming up fast, mention it in your booking notes and we&rsquo;ll do our best.</p>
             </details>
             <details class="faq">
               <summary>We have multiple skaters in the house. Is there a bulk discount?</summary>
@@ -1293,7 +1305,7 @@
             </details>
             <details class="faq">
               <summary>Is there a membership?</summary>
-              <p class="a">Coming soon. We&rsquo;re launching a season pass and a team plan once our commercial setup is in place — members will get priority morning and afternoon windows and never have to think about sharpening again. Nothing is sold today; join the waitlist in the season section above and you&rsquo;ll be first to know.</p>
+              <p class="a">Coming soon. We&rsquo;re launching a season pass and a team plan once our commercial setup is in place — members will get priority pickup windows on both daily runs and never have to think about sharpening again. Nothing is sold today; join the waitlist in the season section above and you&rsquo;ll be first to know.</p>
             </details>
             <details class="faq">
               <summary>Do I need to be home for pickup or delivery?</summary>
@@ -1356,7 +1368,7 @@
             <div class="legal-body">
               <p class="legal-updated">Last updated December 2026 · The Perfect Hollow, a Kolb Enterprises LLC company</p>
               <h3>The service</h3>
-              <p>Skate sharpening with porch pickup and delivery. Choose a morning or afternoon window on the booking form; we confirm it by email or phone. Skates are normally returned next day to the same spot.</p>
+              <p>Skate sharpening with porch pickup and delivery. We run two pickup and delivery runs a day — morning 8–10 and evening 6–8; bookings ride the next run out and return on the run after (morning pickups return that evening, evening pickups the next morning), to the same spot. Your pickup and return windows are shown on the booking form and in your confirmation.</p>
               <h3>Pickup &amp; delivery</h3>
               <p>Leave skates in a bag labelled with your name by the door or garage — you do not need to be home. Please give accurate details and an accessible pickup spot; if we cannot collect or return them, we will contact you to rearrange.</p>
               <h3>Service area</h3>
@@ -1384,7 +1396,7 @@
             <p><a href="mailto:hello@theperfecthollow.com">hello@theperfecthollow.com</a></p>
             <p style="margin-top: 8px;"><a href="#book">Book a pickup</a></p>
             <p style="margin-top: 8px;"><a href="#privacy">Privacy</a> &nbsp;·&nbsp; <a href="#terms">Terms</a></p>
-            <p style="margin-top: 8px;">theperfecthollow.com · Pickup &amp; delivery included in Duxbury, Marshfield &amp; Kingston · $12 a pair · Morning &amp; afternoon pickups · Done on time, every time.</p>
+            <p style="margin-top: 8px;">theperfecthollow.com · Pickup &amp; delivery included in Duxbury, Marshfield &amp; Kingston · $12 a pair · Morning &amp; evening pickups · Done on time, every time.</p>
           </div>
         </div>
         <p class="foot-disclaimer"><strong style="color:#fff;">Please note:</strong> All sharpening is done at the customer&rsquo;s own risk. The Perfect Hollow is not liable for any damage to skates or blades, or for any injury resulting from the use of sharpened skates. All sales are final — no refunds. Drop-off service coming soon — for now we pick up and deliver.</p>
@@ -1865,11 +1877,105 @@
           });
         }
 
-        function shortWindow(text) {
-          if (/morning/i.test(text)) return "Morning";
-          if (/afternoon/i.test(text)) return "Afternoon";
-          return "Either";
+        /* ============ Run schedule (two runs a day, Eastern time) ============
+           Morning run 8:00–10:00 AM, evening run 6:00–8:00 PM.
+           Booked before 8 AM → that morning's run; 8 AM–6 PM → that
+           evening's run; after 6 PM → next morning's run. Delivery is
+           always the following run (same-day for morning pickups). */
+        /* ===== Owner availability — blocked runs =====
+           One entry per run that can't be taken. Dates are Eastern.
+             { date: "2026-12-20", run: "AM" }   morning run (8-10 AM) blocked
+             { date: "2026-12-20", run: "PM" }   evening run (6-8 PM) blocked
+             { date: "2026-12-20", run: "ALL" }  both runs blocked that day
+           Pip maintains this list from the owner's calendar — dates and
+           run letters only; no event names or reasons ever go in this
+           file. A booking whose pickup run is blocked is taken as a
+           request to confirm, never presented as a confirmed window. */
+        var BLOCKED_RUNS = [
+          { date: "2026-12-18", run: "PM" },
+          { date: "2026-12-19", run: "PM" },
+          { date: "2026-12-22", run: "PM" },
+          { date: "2026-12-23", run: "PM" },
+          { date: "2026-12-25", run: "ALL" }
+        ];
+
+        /* ===== Holidays — never promised =====
+           Every run on these dates is blocked (run: "ALL"). A booking
+           whose pickup run lands on a holiday gets the same
+           request-to-confirm treatment as a blocked run — the site
+           never names the reason. Pip maintains this list. */
+        var HOLIDAYS = [
+          { date: "2026-12-25", run: "ALL" },  /* Christmas */
+          { date: "2027-01-01", run: "ALL" },  /* New Year's Day */
+          { date: "2027-01-18", run: "ALL" },  /* MLK Day */
+          { date: "2027-02-15", run: "ALL" },  /* Presidents Day */
+          { date: "2027-05-31", run: "ALL" },  /* Memorial Day */
+          { date: "2027-07-04", run: "ALL" },  /* Independence Day */
+          { date: "2027-09-06", run: "ALL" },  /* Labor Day */
+          { date: "2027-11-25", run: "ALL" },  /* Thanksgiving */
+          { date: "2027-11-26", run: "ALL" },  /* Day after Thanksgiving */
+          { date: "2027-12-24", run: "ALL" },  /* Christmas Eve */
+          { date: "2027-12-25", run: "ALL" },  /* Christmas */
+          { date: "2027-12-31", run: "ALL" }   /* New Year's Eve */
+        ];
+        var RUN_MORNING = { id: "AM", range: "8:00\u201310:00 AM", shortRange: "8\u201310 AM" };
+        var RUN_EVENING = { id: "PM", range: "6:00\u20138:00 PM", shortRange: "6\u20138 PM" };
+        function isRunBlocked(dateISO, runId) {
+          var lists = [BLOCKED_RUNS, HOLIDAYS];
+          for (var l = 0; l < lists.length; l++) {
+            for (var i = 0; i < lists[l].length; i++) {
+              var b = lists[l][i];
+              if (b && b.date === dateISO && (b.run === "ALL" || b.run === runId)) return true;
+            }
+          }
+          return false;
         }
+        function pad2(n) { return (n < 10 ? "0" : "") + n; }
+        var ET_MONTHS = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+        var etNowFmt = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hourCycle: "h23", weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric" });
+        var utcDayFmt = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
+        function partsMap(fmt, date) {
+          var out = {};
+          fmt.formatToParts(date).forEach(function (p) { out[p.type] = p.value; });
+          return out;
+        }
+        function computeSchedule() {
+          var p = partsMap(etNowFmt, new Date());
+          var hour = parseInt(p.hour, 10) % 24;
+          var today = { rel: "Today", weekday: p.weekday, month: p.month, day: p.day, iso: p.year + "-" + pad2((ET_MONTHS[p.month] || 0) + 1) + "-" + pad2(parseInt(p.day, 10)) };
+          var next = new Date(Date.UTC(parseInt(p.year, 10), ET_MONTHS[p.month] || 0, parseInt(p.day, 10) + 1));
+          var np = partsMap(utcDayFmt, next);
+          var tomorrow = { rel: "Tomorrow", weekday: np.weekday, month: np.month, day: np.day, iso: next.getUTCFullYear() + "-" + pad2(next.getUTCMonth() + 1) + "-" + pad2(next.getUTCDate()) };
+          var pickup, delivery;
+          if (hour < 8) { pickup = { day: today, run: RUN_MORNING }; delivery = { day: today, run: RUN_EVENING }; }
+          else if (hour < 18) { pickup = { day: today, run: RUN_EVENING }; delivery = { day: tomorrow, run: RUN_MORNING }; }
+          else { pickup = { day: tomorrow, run: RUN_MORNING }; delivery = { day: tomorrow, run: RUN_EVENING }; }
+          function label(slot) { return slot.day.rel + " (" + slot.day.weekday + ", " + slot.day.month + " " + slot.day.day + ") " + slot.run.range; }
+          return {
+            pickupLabel: label(pickup),
+            deliveryLabel: label(delivery),
+            pickupShort: "Pickup " + pickup.day.weekday + " " + pickup.run.shortRange,
+            deliveryPhrase: delivery.day.rel.toLowerCase() + ", " + delivery.run.range,
+            pickupDate: pickup.day.iso,
+            pickupRun: pickup.run.id,
+            blocked: isRunBlocked(pickup.day.iso, pickup.run.id)
+          };
+        }
+        function refreshRunLine() {
+          var s = computeSchedule();
+          var rp = document.getElementById("run-pickup");
+          var rd = document.getElementById("run-delivery");
+          if (rp) rp.textContent = s.pickupLabel;
+          if (rd) rd.textContent = s.deliveryLabel;
+          var hp = document.getElementById("bk-pickup-window");
+          var hd = document.getElementById("bk-delivery-window");
+          if (hp) hp.value = s.pickupLabel;
+          if (hd) hd.value = s.deliveryLabel;
+          return s;
+        }
+        refreshRunLine();
+        setInterval(refreshRunLine, 30000);
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) refreshRunLine(); });
         function escapeHtml(s) {
           return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
         }
@@ -1881,7 +1987,8 @@
             ["Name", data.name],
             ["Pickup address", data.address],
             ["Town", data.town],
-            ["Pickup window", data.windowLabel],
+            ["Pickup", data.pickupLabel + (data.blocked ? " (requested)" : "")],
+            ["Back to you", data.deliveryLabel + (data.blocked ? " (requested)" : "")],
             ["Service", data.service],
             ["Pairs", data.pairs],
             ["Skate type", data.type],
@@ -1909,16 +2016,28 @@
         var mapAnimTimers = [];
         function clearMapTimers() { mapAnimTimers.forEach(function (id) { clearTimeout(id); }); mapAnimTimers = []; }
         function mapLater(fn, ms) { var id = setTimeout(fn, ms); mapAnimTimers.push(id); return id; }
+        var confirmBlocked = false;
         function setSendStatus(state) {
           var box = document.getElementById("send-status");
           var txt = document.getElementById("send-status-text");
           var retry = document.getElementById("send-retry");
+          var pendingNote = document.getElementById("pending-note");
           if (!box || !txt) return;
           box.classList.remove("is-sent", "is-error");
           if (retry) retry.hidden = true;
+          if (pendingNote) pendingNote.hidden = true;
           if (state === "sent") {
             box.classList.add("is-sent");
-            txt.textContent = "Request sent";
+            if (confirmBlocked) {
+              txt.textContent = "We\u2019re checking availability and will confirm shortly";
+              if (pendingNote) {
+                var pendingEmail = document.getElementById("pending-email");
+                if (pendingEmail && currentConfirm) pendingEmail.textContent = currentConfirm.email;
+                pendingNote.hidden = false;
+              }
+            } else {
+              txt.textContent = "Request sent";
+            }
           } else if (state === "error") {
             box.classList.add("is-error");
             txt.textContent = "Couldn\u2019t send \u2014 check your connection, try again, or email hello@theperfecthollow.com";
@@ -2025,7 +2144,12 @@
         }
         function populateConfirmation(data, geoState, geoPromise, seq) {
           currentConfirm = data;
+          confirmBlocked = !!data.blocked;
+          var successH = document.getElementById("success-h");
+          if (successH) successH.textContent = data.blocked ? "Request received" : "Request received — here\u2019s your confirmation";
           document.getElementById("success-email").textContent = data.email;
+          var returnLine = document.getElementById("confirm-return-line");
+          if (returnLine) returnLine.textContent = data.blocked ? "We\u2019ll confirm your exact windows by email before your pickup." : "They\u2019ll be back " + data.deliveryPhrase + ", same spot, on time every time.";
           renderConfirmRows();
           renderConfirmationMap(data, geoState, geoPromise, seq);
         }
@@ -2072,9 +2196,8 @@
             return s.options[s.selectedIndex].text;
           }
           var townVal = (pickedAddr && pickedAddr.town) || parseTown(v("bk-address")) || "Unknown";
-          var windowVal = selText("bk-window");
-          var windowShort = shortWindow(windowVal);
-          var subject = "PH Request: " + townVal + " (" + windowShort + ")";
+          var schedule = refreshRunLine();
+          var subject = "PH Request: " + townVal + " (" + schedule.pickupShort + ")" + (schedule.blocked ? " (PLEASE CONFIRM)" : "");
           var confirmData = {
             name: v("bk-name"),
             phone: v("bk-phone"),
@@ -2082,8 +2205,10 @@
             address: v("bk-address"),
             town: townVal,
             service: "Pickup & delivery",
-            windowLabel: windowVal,
-            windowShort: windowShort,
+            pickupLabel: schedule.pickupLabel,
+            deliveryLabel: schedule.deliveryLabel,
+            deliveryPhrase: schedule.deliveryPhrase,
+            blocked: schedule.blocked,
             pairs: selText("bk-pairs"),
             type: selText("bk-type"),
             hollow: selText("bk-hollow"),
@@ -2100,7 +2225,8 @@
             "Name: " + confirmData.name,
             "Pickup address: " + confirmData.address,
             "Town: " + confirmData.town,
-            "Pickup window: " + confirmData.windowLabel,
+            "Pickup: " + confirmData.pickupLabel + (confirmData.blocked ? " (requested)" : ""),
+            "Back to you: " + confirmData.deliveryLabel + (confirmData.blocked ? " (requested)" : ""),
             "Service: " + confirmData.service,
             "Pairs: " + confirmData.pairs,
             "Skate type: " + confirmData.type,
@@ -2109,11 +2235,11 @@
             "Phone: " + confirmData.phone,
             (confirmData.notes ? "Notes: " + confirmData.notes : ""),
             "",
-            "We'll follow up shortly to confirm your pickup window.",
+            confirmData.blocked ? "We're checking availability for the windows you requested and will confirm shortly — we reply here, usually within the hour." : "We'll follow up shortly to confirm.",
             "",
             "What happens next:",
-            "- Leave your skates in a bag with your name on it by the door or garage for your chosen morning or afternoon pickup — no need to be home.",
-            "- We sharpen them to your hollow and return them next day to the same spot, on time, every time.",
+            "- Leave your skates in a bag with your name on it by the door or garage for your pickup — no need to be home.",
+            "- We sharpen them to your hollow and return them " + confirmData.deliveryPhrase + " to the same spot, on time, every time.",
             "- Pay on return — $12 per pair for hockey and goalie skates, cash or Venmo.",
             "",
             "Questions or a change of plans? Just reply to this email.",
@@ -2124,6 +2250,11 @@
           document.getElementById("bk-autoresponse").value = autoResponse;
           document.getElementById("bk-replyto").value = confirmData.email;
           document.getElementById("bk-town").value = townVal;
+          var availEl = document.getElementById("bk-availability");
+          if (availEl) {
+            if (confirmData.blocked) { availEl.setAttribute("name", "Availability"); availEl.value = "BLOCKED RUN — needs owner confirmation"; }
+            else { availEl.removeAttribute("name"); availEl.value = ""; }
+          }
 
           var submitError = document.getElementById("submit-error");
           if (submitError) submitError.hidden = true;
@@ -2239,6 +2370,7 @@
           hideOverlay();
           bookingCounter++;
           clearMapTimers();
+          confirmBlocked = false;
           setSendStatus("sending");
           var se = document.getElementById("submit-error"); if (se) se.hidden = true;
           hideValidation();
