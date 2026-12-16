@@ -442,7 +442,16 @@
         background: rgba(4,16,31,.9); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
         border: 1px solid rgba(121,189,232,.35); border-radius: 16px; padding: 12px;
         box-shadow: 0 -8px 24px rgba(4,16,31,.35);
+        /* Hidden until the reader scrolls to the bottom of the confirmation,
+           so the map and booking details get the full screen first */
+        opacity: 0; visibility: hidden; transform: translateY(14px); pointer-events: none;
+        transition: opacity .3s ease, transform .3s ease, visibility 0s linear .3s;
       }
+      .confirm-actions.is-visible {
+        opacity: 1; visibility: visible; transform: translateY(0); pointer-events: auto;
+        transition: opacity .3s ease, transform .3s ease, visibility 0s;
+      }
+      .confirm-bottom-sentinel { height: 1px; }
       .confirm-actions .btn { flex: 1 1 170px; }
       @media (max-width: 640px) { .confirm-actions .btn { flex-basis: 140px; } }
       .map-skeleton {
@@ -597,6 +606,7 @@
         .map-pin.pin-waiting { opacity: 1; transform: translate(-50%, -88%); }
         .send-status .send-dot { animation: none; }
         .confirm-map { transition: none; }
+        .confirm-actions { transition: none; }
       }
     </style>
   </head>
@@ -1198,7 +1208,8 @@
                 <dl class="confirm-rows" id="confirm-rows"></dl>
               </div>
               <p>We&rsquo;ll follow up shortly to confirm your pickup window. Leave your skates in a bag with your name on it by the door or garage — you don&rsquo;t need to be home. They&rsquo;ll be back next day, same spot, on time every time.</p>
-              <div class="confirm-actions">
+              <div class="confirm-bottom-sentinel" id="confirm-bottom-sentinel" aria-hidden="true"></div>
+              <div class="confirm-actions" id="confirm-actions">
                 <button type="button" class="btn btn-sky" id="book-another">Schedule another sharpening</button>
                 <button type="button" class="btn btn-ghost" id="confirm-back">Go back</button>
                 <button type="button" class="btn btn-ghost" id="confirm-close">Close</button>
@@ -1709,11 +1720,49 @@
           document.body.style.overflow = "hidden";
           var h = document.getElementById("success-h");
           if (h) h.focus({ preventScroll: true });
+          armConfirmActions();
         }
         function hideOverlay() {
           successPanel.hidden = true;
           document.body.style.overflow = "";
+          disarmConfirmActions();
           if (typeof clearMapTimers === "function") clearMapTimers();
+        }
+
+        /* Confirmation action bar: stays hidden while the reader is at the
+           top of the confirmation (map + details get the full screen), then
+           slides in once they scroll to the bottom. If the content fits
+           without scrolling, the reader is already at the bottom, so the
+           bar shows right away. */
+        var confirmActions = document.getElementById("confirm-actions");
+        var confirmSentinel = document.getElementById("confirm-bottom-sentinel");
+        var confirmActionsObserver = null;
+        function showConfirmActions() {
+          if (confirmActions) confirmActions.classList.add("is-visible");
+          disarmConfirmActions();
+        }
+        function disarmConfirmActions() {
+          if (confirmActionsObserver) { confirmActionsObserver.disconnect(); confirmActionsObserver = null; }
+        }
+        function armConfirmActions() {
+          if (!confirmActions) return;
+          confirmActions.classList.remove("is-visible");
+          disarmConfirmActions();
+          requestAnimationFrame(function () {
+            if (successPanel.hidden) return;
+            if (successPanel.scrollHeight <= successPanel.clientHeight + 2) {
+              showConfirmActions();
+              return;
+            }
+            if ("IntersectionObserver" in window && confirmSentinel) {
+              confirmActionsObserver = new IntersectionObserver(function (entries) {
+                if (entries[0].isIntersecting) showConfirmActions();
+              }, { root: successPanel, rootMargin: "0px 0px 48px 0px", threshold: 0 });
+              confirmActionsObserver.observe(confirmSentinel);
+            } else {
+              showConfirmActions();
+            }
+          });
         }
 
         function shortWindow(text) {
