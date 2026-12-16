@@ -816,7 +816,7 @@
             <div class="step">
               <span class="num">3</span>
               <h3>Back before you need them</h3>
-              <p>Your skates come back <strong>on the run after pickup — that evening for morning pickups, the next morning for evening ones</strong> — to the same spot, ready for practice, the game, or the pond. You know they&rsquo;re sharp before you leave the house. Pay when they&rsquo;re back — cash or Venmo.</p>
+              <p>Your skates come back <strong>on the run after pickup — that evening for morning pickups, the next morning for evening ones</strong> — to the same spot, ready for practice, the game, or the pond. You know they&rsquo;re sharp before you leave the house. We send a Venmo request when your skates are picked up — just tap to pay.</p>
             </div>
           </div>
           <p class="runs-note">Two runs a day — morning 8–10 and evening 6–8. Book ahead and your skates ride the next run out and come back on the one after.</p>
@@ -1364,7 +1364,7 @@
                 <li>You don&rsquo;t need to be home for pickup or delivery.</li>
                 <li>Skates come back on the run after pickup — morning pickups return that evening, evening pickups the next morning — same spot, on time, every time.</li>
                 <li>Multiple pairs? Send them together — family bundle and 10-pack bulk discounts apply in one pickup.</li>
-                <li>Pay on return — cash or Venmo.</li>
+                <li>Venmo only — we send a request when we pick up your skates, just tap to pay.</li>
                 <li>Early game tomorrow? Say so in the notes and we&rsquo;ll do our best to get you back in time.</li>
               </ul>
               <p class="drop-note">Drop-off service coming soon — for now we pick up and deliver.</p>
@@ -1397,6 +1397,11 @@
                 <div class="field full">
                   <label for="bk-email">Email for your confirmation <span class="req" aria-hidden="true">*</span></label>
                   <input type="email" id="bk-email" name="email" autocomplete="email" inputmode="email" maxlength="120" required />
+                </div>
+                <div class="field full">
+                  <label for="bk-venmo">Venmo username <span class="req" aria-hidden="true">*</span></label>
+                  <input type="text" id="bk-venmo" name="Venmo username" autocomplete="off" maxlength="40" placeholder="@your-venmo" required aria-describedby="venmo-hint" />
+                  <p class="addr-hint" id="venmo-hint">Payment is Venmo only — we send a request to this handle when we pick up your skates.</p>
                 </div>
                 <div class="field full">
                   <label for="bk-address">Pickup address <span class="req" aria-hidden="true">*</span></label>
@@ -1465,7 +1470,7 @@
               </div>
               <p class="submit-error" id="submit-error" role="alert" hidden></p>
               <p class="form-validation" id="form-validation" role="alert" hidden></p>
-              <p class="form-fine">Submitting sends your request straight to <strong>hello@theperfecthollow.com</strong> and emails you a confirmation at the address above. No account, no prepaying — pay when your skates come back.</p>
+              <p class="form-fine">Submitting sends your request straight to <strong>hello@theperfecthollow.com</strong> and emails you a confirmation at the address above. No account, no payment at booking — we send a Venmo request when we pick up your skates.</p>
             </form>
             <div class="confirm-overlay" id="book-success" hidden role="dialog" aria-modal="true" aria-labelledby="success-h">
               <div class="confirm-inner">
@@ -1545,7 +1550,7 @@
             </details>
             <details class="faq">
               <summary>How do I pay?</summary>
-              <p class="a">When your skates come back — cash or Venmo. No prepaying, no card on file, no subscription. The 10-pack is paid once and drawn down as you use it.</p>
+              <p class="a">Venmo only. We send a Venmo request when we pick up your skates — just tap to pay. Nothing to pay at booking and no subscription. The 10-pack is paid once and drawn down as you use it.</p>
             </details>
             <details class="faq">
               <summary>What about new skates or rusty blades?</summary>
@@ -1564,7 +1569,7 @@
               <p class="legal-updated">Last updated December 2026 · The Perfect Hollow, a Kolb Enterprises LLC company</p>
               <p>We only collect what we need to pick up, sharpen, and return your skates — and to reply to you.</p>
               <h3>What we collect</h3>
-              <p>From the booking form: your <strong>name, phone number, email address, pickup address, and any notes you add</strong>. There are no accounts on this site.</p>
+              <p>From the booking form: your <strong>name, phone number, email address, pickup address, Venmo username, and any notes you add</strong>. There are no accounts on this site.</p>
               <h3>How we use it</h3>
               <p>Only to provide pickup and delivery sharpening, confirm your window, and contact you about that booking. <strong>We never sell your information.</strong></p>
               <h3>Services that help us</h3>
@@ -1576,7 +1581,7 @@
               <h3>Storage &amp; deletion</h3>
               <p>Booking details are kept in our business email inbox. To request deletion, email <a href="mailto:hello@theperfecthollow.com">hello@theperfecthollow.com</a>.</p>
               <h3>Payments, cookies &amp; tracking</h3>
-              <p>No payment data is collected on this site (you pay on return, cash or Venmo). No advertising trackers or tracking cookies. A service worker caches this site&rsquo;s own files only, so it loads faster and can be installed as an app.</p>
+              <p>No payment data is collected on this site (payment is by Venmo — we send you a request when we pick up your skates). No advertising trackers or tracking cookies. A service worker caches this site&rsquo;s own files only, so it loads faster and can be installed as an app.</p>
             </div>
           </details>
           <details class="legal" id="terms">
@@ -1590,7 +1595,7 @@
               <h3>Service area</h3>
               <p>Duxbury, Kingston, Marshfield, Pembroke, Rockland, Weymouth, Plymouth, Hanover, Scituate, and Norwell, MA. Pickup &amp; delivery included in Duxbury, Marshfield &amp; Kingston; in the other towns, delivery is $3&ndash;$8 depending on how many stops we have there that run — your exact fee is confirmed before pickup.</p>
               <h3>Prices &amp; payment</h3>
-              <p>Prices on this site may change; the price confirmed with your booking is the price you pay. Payment is due on return — cash or Venmo. No payment is taken through this website.</p>
+              <p>Prices on this site may change; the price confirmed with your booking is the price you pay. Payment is by Venmo only — we send a request when we pick up your skates. No payment is taken through this website.</p>
               <h3>Risk, damage &amp; refunds</h3>
               <p><strong>All sharpening is done at the customer&rsquo;s own risk. The Perfect Hollow is not liable for any damage to skates or blades, or for any injury resulting from the use of sharpened skates. All sales are final — no refunds.</strong></p>
               <h3>Governing law</h3>
@@ -2519,7 +2524,8 @@
             ["Hollow", data.hollow],
             ["Rink", data.rink],
             ["Phone", data.phone],
-            ["Email", data.email]
+            ["Email", data.email],
+            ["Venmo", data.venmo]
           ];
           if (data.notes) rows.push(["Notes", data.notes]);
           var rowsEl = document.getElementById("confirm-rows");
@@ -2690,10 +2696,12 @@
           var name = document.getElementById("bk-name");
           var phone = document.getElementById("bk-phone");
           var email = document.getElementById("bk-email");
+          var venmo = document.getElementById("bk-venmo");
           var addressEl = document.getElementById("bk-address");
           if (!name.value.trim()) { e.preventDefault(); showValidation("Please add your name so we know whose skates these are."); name.focus(); return; }
           if (!phone.value.trim()) { e.preventDefault(); showValidation("Please add a phone number so we can reach you about your pickup."); phone.focus(); return; }
           if (!email.value.trim() || !email.checkValidity()) { e.preventDefault(); showValidation("Please add a valid email — that's where your confirmation goes."); email.focus(); return; }
+          if (!venmo.value.trim()) { e.preventDefault(); showValidation("Please add your Venmo username — that's where we send your payment request."); venmo.focus(); return; }
           if (addressEl.value.trim().length < 6) {
             e.preventDefault();
             addressEl.setCustomValidity("Please enter your full pickup address — street and town.");
@@ -2726,6 +2734,7 @@
             name: v("bk-name"),
             phone: v("bk-phone"),
             email: v("bk-email"),
+            venmo: v("bk-venmo"),
             address: v("bk-address"),
             town: townVal,
             deliveryFee: deliveryFeeFor(townVal),
@@ -2759,6 +2768,7 @@
             "Hollow: " + confirmData.hollow,
             "Rink: " + confirmData.rink,
             "Phone: " + confirmData.phone,
+            "Venmo: " + confirmData.venmo,
             (confirmData.notes ? "Notes: " + confirmData.notes : ""),
             "",
             confirmData.blocked ? "We're checking availability for the windows you requested and will confirm shortly — we reply here, usually within the hour." : "We'll follow up shortly to confirm.",
@@ -2766,7 +2776,7 @@
             "What happens next:",
             "- Leave your skates in a bag with your name on it by the door or garage for your pickup — no need to be home.",
             "- We sharpen them to your hollow and return them " + confirmData.deliveryPhrase + " to the same spot, on time, every time.",
-            "- Pay on return — $12 per pair for hockey and goalie skates, cash or Venmo.",
+            "- We'll send a Venmo request to " + confirmData.venmo + " when we pick up your skates — just tap to pay. ($12 per pair for hockey and goalie skates.)",
             "",
             "Questions or a change of plans? Just reply to this email.",
             "",
