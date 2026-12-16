@@ -4,8 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#051f3d" />
+    <meta name="theme-color" content="#082E58" />
     <meta name="description" content="The Perfect Hollow — white-glove skate sharpening with morning & afternoon porch pickup in the Duxbury, MA area. No pro shop line. Skates done on time, every time. $12 a pair." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Perfect Hollow" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23082E58'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-weight='700' font-size='26' fill='%2379BDE8' text-anchor='middle'%3EPH%3C/text%3E%3C/svg%3E" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://theperfecthollow.com/" />
@@ -2140,6 +2146,9 @@
           document.getElementById("book").scrollIntoView({ behavior: "smooth", block: "start" });
         });
       })();
+    </script>
+    <script>
+      if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(function () {}); }
     </script>
   </body>
 </html>
