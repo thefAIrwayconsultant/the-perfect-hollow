@@ -422,6 +422,24 @@
       .form-success p { color: var(--muted); margin-bottom: 12px; }
       .form-success p strong { color: var(--ink); }
       .form-success .btn { margin-top: 8px; }
+      .confirm-summary { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 18px 0 16px; }
+      .confirm-summary h4 { font-family: "Oswald", sans-serif; text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; color: var(--sky-strong); margin: 0 0 12px; }
+      .confirm-rows { display: grid; gap: 0; }
+      .confirm-row { display: grid; grid-template-columns: 118px 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: .96rem; }
+      .confirm-row:first-child { border-top: none; padding-top: 0; }
+      .confirm-row:last-child { padding-bottom: 0; }
+      .confirm-row dt { font-weight: 700; color: var(--muted); }
+      .confirm-row dd { margin: 0; font-weight: 600; color: var(--ink); word-break: break-word; }
+      @media (max-width: 480px) { .confirm-row { grid-template-columns: 1fr; gap: 1px; padding: 9px 0; } }
+      .confirm-map-wrap { position: relative; border: 2px solid var(--navy); border-radius: 16px; overflow: hidden; background: var(--surface-2); margin: 0 0 16px; }
+      @media (prefers-color-scheme: dark) { .confirm-map-wrap { border-color: var(--sky); } }
+      .confirm-map-wrap[hidden] { display: none; }
+      .confirm-map { display: block; width: 100%; height: 260px; border: 0; }
+      @media (max-width: 640px) { .confirm-map { height: 230px; } }
+      .map-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -88%); width: 54px; height: 62px; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(4,16,31,.45)); z-index: 2; }
+      .map-pin-badge { width: 54px; height: 54px; border-radius: 50%; background: var(--navy-deep); border: 3px solid var(--sky); display: grid; place-items: center; }
+      .map-pin::after { content: ""; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 10px solid var(--navy-deep); }
+      .map-caption { position: absolute; left: 10px; bottom: 10px; z-index: 2; background: rgba(5,31,61,.92); color: #fff; font-size: .82rem; font-weight: 600; padding: 6px 10px; border-radius: 999px; max-width: calc(100% - 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
       .req { color: #b3543f; }
       @media (prefers-color-scheme: dark) { .req { color: #e79a86; } }
 
@@ -987,6 +1005,10 @@
                   <label for="bk-email">Email for your confirmation <span class="req" aria-hidden="true">*</span></label>
                   <input type="email" id="bk-email" name="email" autocomplete="email" required />
                 </div>
+                <div class="field full">
+                  <label for="bk-address">Pickup address (street address) <span class="req" aria-hidden="true">*</span></label>
+                  <input type="text" id="bk-address" name="address" autocomplete="street-address" placeholder="Street address — e.g. 123 Main St" required />
+                </div>
                 <div class="field">
                   <label for="bk-town">Pickup town</label>
                   <select id="bk-town" name="town">
@@ -1078,8 +1100,28 @@
             </form>
             <div class="form-card form-success" id="book-success" hidden>
               <div class="tick-big" aria-hidden="true">&#10003;</div>
-              <h3>You&rsquo;re booked in.</h3>
-              <p>Your pickup request is on its way to us, and a confirmation email is headed to <strong id="success-email">your inbox</strong>.</p>
+              <h3>Request received — here&rsquo;s your confirmation</h3>
+              <p>Your pickup request is on its way to us, and a confirmation email is headed to <strong id="success-email">your inbox</strong>. This is exactly what you sent:</p>
+              <div class="confirm-summary" id="confirm-summary" aria-label="Your booking details">
+                <h4>Your pickup request</h4>
+                <dl class="confirm-rows" id="confirm-rows"></dl>
+              </div>
+              <div class="confirm-map-wrap" id="confirm-map-wrap" hidden>
+                <iframe class="confirm-map" id="confirm-map" title="Map of your pickup address" loading="lazy" aria-label="Map showing your pickup address"></iframe>
+                <div class="map-pin" aria-hidden="true">
+                  <div class="map-pin-badge">
+                    <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                      <path d="M10 10v18c0 2 1.2 3.8 3 4.6L38 42h12a2 2 0 0 0 2-2v-3.2c0-1.5-.8-2.9-2.1-3.6L36 26.5V10h-4v14.2l-14.2-6.4V10H10Z" fill="#79BDE8"/>
+                      <path d="M12 18.5h6M12 24h6M28 20.8l3.5 1.6M26.5 26l3.5 1.6" stroke="#051F3D" stroke-width="1.6" stroke-linecap="round"/>
+                      <rect x="6" y="48" width="52" height="3.6" rx="1.8" fill="#FFFFFF"/>
+                      <path d="M16 42v6M46 42v6" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                      <path d="M48 8l6 28" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                      <circle cx="48" cy="8" r="2.6" fill="#79BDE8"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="map-caption" id="confirm-map-caption">Your pickup spot</div>
+              </div>
               <p>We&rsquo;ll follow up shortly to confirm your pickup window. Leave your skates in a bag with your name on it by the door or garage — you don&rsquo;t need to be home. They&rsquo;ll be back next day, same spot, on time every time.</p>
               <button type="button" class="btn btn-outline" id="book-another">Book another pickup</button>
             </div>
@@ -1374,6 +1416,7 @@
             "Phone: " + v("bk-phone")
           ];
           if (v("bk-email")) lines.push("Email: " + v("bk-email"));
+          if (v("bk-address")) lines.push("Pickup address: " + v("bk-address"));
           lines.push(
             "Town: " + v("bk-town"),
             "Service: " + v("bk-service"),
@@ -1393,39 +1436,137 @@
         var successPanel = document.getElementById("book-success");
         var sending = false;
 
+        function shortWindow(text) {
+          if (/morning/i.test(text)) return "Morning";
+          if (/afternoon/i.test(text)) return "Afternoon";
+          return "Either";
+        }
+        function escapeHtml(s) {
+          return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+        }
+        function renderConfirmationMap(address, town) {
+          var wrap = document.getElementById("confirm-map-wrap");
+          var iframe = document.getElementById("confirm-map");
+          var caption = document.getElementById("confirm-map-caption");
+          wrap.hidden = true;
+          iframe.removeAttribute("src");
+          caption.textContent = address ? (address + " · " + town + ", MA") : ("Your pickup spot · " + town + ", MA");
+          function setMap(lat, lon) {
+            lat = parseFloat(lat); lon = parseFloat(lon);
+            if (!isFinite(lat) || !isFinite(lon)) throw new Error("bad coords");
+            var dLon = 0.012, dLat = 0.007;
+            var bbox = (lon - dLon) + "," + (lat - dLat) + "," + (lon + dLon) + "," + (lat + dLat);
+            iframe.src = "https://www.openstreetmap.org/export/embed.html?bbox=" + encodeURIComponent(bbox) + "&layer=mapnik&marker=" + encodeURIComponent(lat + "," + lon);
+            wrap.hidden = false;
+          }
+          function geocode(q) {
+            return fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q), { headers: { "Accept": "application/json" } })
+              .then(function (r) { if (!r.ok) throw new Error("geocode failed"); return r.json(); })
+              .then(function (data) {
+                if (!data || !data.length) throw new Error("no result");
+                return data[0];
+              });
+          }
+          var fullQ = (address ? address + ", " : "") + town + ", MA";
+          geocode(fullQ).then(function (place) { setMap(place.lat, place.lon); })
+            .catch(function () {
+              return geocode(town + ", MA").then(function (place) { setMap(place.lat, place.lon); });
+            })
+            .catch(function () { wrap.hidden = true; });
+        }
+        function populateConfirmation(data) {
+          document.getElementById("success-email").textContent = data.email;
+          var rows = [
+            ["Name", data.name],
+            ["Pickup address", data.address],
+            ["Town", data.town],
+            ["Pickup window", data.windowLabel],
+            ["Service", data.service],
+            ["Pairs", data.pairs],
+            ["Skate type", data.type],
+            ["Hollow", data.hollow],
+            ["Rink", data.rink],
+            ["Phone", data.phone],
+            ["Email", data.email]
+          ];
+          if (data.notes) rows.push(["Notes", data.notes]);
+          var html = "";
+          rows.forEach(function (r) {
+            if (!r[1]) return;
+            html += '<div class="confirm-row"><dt>' + escapeHtml(r[0]) + '</dt><dd>' + escapeHtml(r[1]) + '</dd></div>';
+          });
+          document.getElementById("confirm-rows").innerHTML = html;
+          renderConfirmationMap(data.address, data.town);
+        }
+
         form.addEventListener("submit", function (e) {
           e.preventDefault();
           if (sending) return;
           var name = document.getElementById("bk-name");
           var phone = document.getElementById("bk-phone");
           var email = document.getElementById("bk-email");
+          var addressEl = document.getElementById("bk-address");
           if (!name.value.trim()) { name.focus(); name.reportValidity(); return; }
           if (!phone.value.trim()) { phone.focus(); phone.reportValidity(); return; }
           if (!email.value.trim() || !email.checkValidity()) { email.focus(); email.reportValidity(); return; }
+          if (!addressEl.value.trim()) { addressEl.focus(); addressEl.reportValidity(); return; }
 
           function v(id) { return document.getElementById(id).value.trim(); }
           function selText(id) {
             var s = document.getElementById(id);
             return s.options[s.selectedIndex].text;
           }
+          var townVal = selText("bk-town");
+          var windowVal = selText("bk-window");
+          var windowShort = shortWindow(windowVal);
+          var subject = "PH Request: " + townVal + " (" + windowShort + ")";
+          var confirmData = {
+            name: v("bk-name"),
+            phone: v("bk-phone"),
+            email: v("bk-email"),
+            address: v("bk-address"),
+            town: townVal,
+            service: selText("bk-service"),
+            windowLabel: windowVal,
+            windowShort: windowShort,
+            pairs: selText("bk-pairs"),
+            type: selText("bk-type"),
+            hollow: selText("bk-hollow"),
+            rink: selText("bk-rink"),
+            notes: v("bk-notes")
+          };
+          var autoResponse = "Thanks for booking with The Perfect Hollow!\n\nWe received your pickup request — here are the details you sent:\n\n" +
+            "Name: " + confirmData.name + "\n" +
+            "Pickup address: " + confirmData.address + "\n" +
+            "Town: " + confirmData.town + "\n" +
+            "Pickup window: " + confirmData.windowLabel + "\n" +
+            "Service: " + confirmData.service + "\n" +
+            "Pairs: " + confirmData.pairs + "\n" +
+            "Skate type: " + confirmData.type + "\n" +
+            "Hollow: " + confirmData.hollow + "\n" +
+            "Rink: " + confirmData.rink + "\n" +
+            "Phone: " + confirmData.phone + "\n" +
+            (confirmData.notes ? "Notes: " + confirmData.notes + "\n" : "") +
+            "\nWe'll follow up shortly to confirm your pickup window.\n\nWhat happens next:\n- Leave your skates in a bag with your name on it by the door or garage for your chosen morning or afternoon pickup — no need to be home.\n- We sharpen them to your hollow and return them next day to the same spot, on time, every time.\n- Pay on return — $12 per pair for hockey and goalie skates, cash or Venmo.\n\nQuestions or a change of plans? Just reply to this email.\n\n— The Perfect Hollow · Duxbury, MA";
           var payload = {
-            "Name": v("bk-name"),
-            "Phone": v("bk-phone"),
-            "Email": v("bk-email"),
-            "Pickup town": selText("bk-town"),
-            "Service type": selText("bk-service"),
-            "Pickup window": selText("bk-window"),
-            "Pairs": selText("bk-pairs"),
-            "Skate type": selText("bk-type"),
-            "Hollow": selText("bk-hollow"),
-            "Rink": selText("bk-rink"),
-            "Notes": v("bk-notes"),
-            "_subject": "New booking — The Perfect Hollow",
+            "Name": confirmData.name,
+            "Phone": confirmData.phone,
+            "Email": confirmData.email,
+            "Pickup address": confirmData.address,
+            "Pickup town": confirmData.town,
+            "Service type": confirmData.service,
+            "Pickup window": confirmData.windowLabel,
+            "Pairs": confirmData.pairs,
+            "Skate type": confirmData.type,
+            "Hollow": confirmData.hollow,
+            "Rink": confirmData.rink,
+            "Notes": confirmData.notes,
+            "_subject": subject,
             "_template": "table",
             "_captcha": "false",
-            "_replyto": v("bk-email"),
+            "_replyto": confirmData.email,
             "_honey": v("bk-honey"),
-            "_autoresponse": "Thanks for booking with The Perfect Hollow!\n\nWe received your pickup request and we'll follow up shortly to confirm your pickup window.\n\nWhat happens next:\n- Leave your skates in a bag with your name on it by the door or garage for your chosen morning or afternoon pickup — no need to be home.\n- We sharpen them to your hollow and return them next day to the same spot, on time, every time.\n- Pay on return — $12 per pair for hockey and goalie skates, cash or Venmo.\n\nQuestions or a change of plans? Just reply to this email.\n\n— The Perfect Hollow · Duxbury, MA"
+            "_autoresponse": autoResponse
           };
 
           sending = true;
@@ -1441,7 +1582,7 @@
             if (!res.ok) throw new Error("send failed");
             return res.json().catch(function () { return {}; });
           }).then(function () {
-            document.getElementById("success-email").textContent = v("bk-email");
+            populateConfirmation(confirmData);
             form.hidden = true;
             successPanel.hidden = false;
             successPanel.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1457,6 +1598,11 @@
 
         document.getElementById("book-another").addEventListener("click", function () {
           form.reset();
+          var mw = document.getElementById("confirm-map-wrap");
+          var mf = document.getElementById("confirm-map");
+          if (mw) mw.hidden = true;
+          if (mf) mf.removeAttribute("src");
+          document.getElementById("confirm-rows").innerHTML = "";
           successPanel.hidden = true;
           form.hidden = false;
           document.getElementById("book").scrollIntoView({ behavior: "smooth", block: "start" });
