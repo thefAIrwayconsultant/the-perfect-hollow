@@ -52,8 +52,7 @@
         { "@type": "City", "name": "Plymouth, MA" },
         { "@type": "City", "name": "Hanover, MA" },
         { "@type": "City", "name": "Scituate, MA" },
-        { "@type": "City", "name": "Norwell, MA" },
-        { "@type": "City", "name": "Halifax, MA" }
+        { "@type": "City", "name": "Norwell, MA" }
       ],
       "openingHours": "Mo-Su"
     }
@@ -213,6 +212,7 @@
       .service-label--included { color: var(--sky); }
       .service-label--also { color: #dcecfb; }
       .service-label--also .fee { color: #a9c3de; }
+      .service-note { color: #bcd6f2; font-size: .9rem; line-height: 1.45; margin-top: 8px; max-width: 52ch; }
       .service-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
       .service-dot--included { background: var(--sky); box-shadow: 0 0 0 3px rgba(121,189,232,.22); }
       .service-dot--also { background: transparent; border: 2px solid rgba(188,214,242,.6); width: 7px; height: 7px; }
@@ -548,6 +548,11 @@
       /* Address autocomplete */
       .addr-wrap { position: relative; }
       .addr-hint { color: var(--muted); font-size: .86rem; margin-top: 7px; }
+      .addr-fee {
+        margin-top: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+        padding: 10px 12px; font-size: .92rem; font-weight: 600; color: var(--ink); line-height: 1.45;
+      }
+      .addr-fee[hidden] { display: none; }
       .addr-error {
         margin-top: 8px; background: #fdf0ec; border: 1.5px solid #d98a76; border-radius: 10px;
         padding: 10px 12px; font-size: .92rem; font-weight: 600; color: #7c2d1c;
@@ -769,7 +774,8 @@
               </ul>
             </div>
             <div class="service-tier">
-              <p class="service-label service-label--also"><span class="service-dot service-dot--also" aria-hidden="true"></span> Also serving <span class="fee">— a small delivery fee may apply</span></p>
+              <p class="service-label service-label--also"><span class="service-dot service-dot--also" aria-hidden="true"></span> Also serving <span class="fee">— delivery $5&ndash;$8</span></p>
+              <p class="service-note">Set by how many stops we have in your town that run — more neighbors on the route, lower fee. We&rsquo;ll confirm your exact fee before pickup.</p>
               <ul class="town-pills town-pills--also">
                 <li>Plymouth</li>
                 <li>Pembroke</li>
@@ -778,7 +784,6 @@
                 <li>Rockland</li>
                 <li>Weymouth</li>
                 <li>Norwell</li>
-                <li>Halifax</li>
               </ul>
             </div>
           </div>
@@ -895,7 +900,7 @@
             </div>
             <p class="math-note">A family of three pays <strong>$30 with the bundle</strong> — about the same as an $11-a-pair rink counter, minus the hour of driving and waiting.</p>
           </div>
-          <p class="fineprint">*Pickup &amp; delivery included in Duxbury, Marshfield, and Kingston. Plymouth, Pembroke, Hanover &amp; Scituate: $5 per trip, free on 3+ pairs. Comparison prices are posted Massachusetts rink sharpening rates, commonly $10&ndash;$12 a pair (for example, $10 at Norfolk Ice Arena and $12 at Boston&rsquo;s Frog Pond).</p>
+          <p class="fineprint">*Pickup &amp; delivery included in Duxbury, Marshfield, and Kingston. In our other towns, delivery is $5&ndash;$8 depending on how many stops we have there that run — we&rsquo;ll confirm your exact fee before pickup. Comparison prices are posted Massachusetts rink sharpening rates, commonly $10&ndash;$12 a pair (for example, $10 at Norfolk Ice Arena and $12 at Boston&rsquo;s Frog Pond).</p>
 
           <div class="calc" aria-labelledby="calc-h">
             <div>
@@ -925,10 +930,13 @@
                   <option value="0" selected>Duxbury — included</option>
                   <option value="0">Marshfield — included</option>
                   <option value="0">Kingston — included</option>
-                  <option value="5">Plymouth — $5 trip</option>
-                  <option value="5">Pembroke — $5 trip</option>
-                  <option value="5">Hanover — $5 trip</option>
-                  <option value="5">Scituate — $5 trip</option>
+                  <option value="fee">Plymouth — $5&ndash;$8 delivery</option>
+                  <option value="fee">Pembroke — $5&ndash;$8 delivery</option>
+                  <option value="fee">Rockland — $5&ndash;$8 delivery</option>
+                  <option value="fee">Weymouth — $5&ndash;$8 delivery</option>
+                  <option value="fee">Hanover — $5&ndash;$8 delivery</option>
+                  <option value="fee">Scituate — $5&ndash;$8 delivery</option>
+                  <option value="fee">Norwell — $5&ndash;$8 delivery</option>
                 </select>
               </div>
             </div>
@@ -1213,6 +1221,7 @@
               <input type="hidden" name="_autoresponse" id="bk-autoresponse" value="" />
               <input type="hidden" name="_replyto" id="bk-replyto" value="" />
               <input type="hidden" name="Town" id="bk-town" value="" />
+              <input type="hidden" name="Delivery fee" id="bk-delivery-fee" value="" />
               <input type="hidden" name="Pickup window" id="bk-pickup-window" value="" />
               <input type="hidden" name="Delivery window" id="bk-delivery-window" value="" />
               <input type="hidden" id="bk-availability" value="" />
@@ -1240,6 +1249,7 @@
                     <ul class="addr-suggest" id="addr-suggest" role="listbox" aria-label="Address suggestions" hidden></ul>
                   </div>
                   <p class="addr-hint" id="addr-hint">Start typing and tap your address when it appears — suggestions only cover the towns we serve, and picking one pins your pickup spot on your confirmation map.</p>
+                  <p class="addr-fee" id="addr-fee-note" hidden></p>
                   <p class="addr-error" id="addr-error" role="alert" hidden></p>
                 </div>
                 <div class="field">
@@ -1367,7 +1377,7 @@
             </details>
             <details class="faq">
               <summary>Which towns do you cover?</summary>
-              <p class="a">Pickup and delivery are included in <strong>Duxbury, Marshfield, and Kingston</strong>. We also cover Plymouth, Pembroke, Hanover, and Scituate for a $5 trip fee — waived when you send 3 or more pairs. A whole team in one stop? Book it as 5+ pairs and we&rsquo;ll work out a team rate.</p>
+              <p class="a">Pickup and delivery are included in <strong>Duxbury, Marshfield, and Kingston</strong>. We also cover Plymouth, Pembroke, Rockland, Weymouth, Hanover, Scituate, and Norwell — delivery there is <strong>$5&ndash;$8</strong>, set by how many stops we have in your town that run (more neighbors on the route, lower fee), and we&rsquo;ll confirm your exact fee before pickup. A whole team in one stop? Book it as 5+ pairs and we&rsquo;ll work out a team rate.</p>
             </details>
             <details class="faq">
               <summary>I don&rsquo;t know my hollow. What should I ask for?</summary>
@@ -1422,7 +1432,7 @@
               <h3>Pickup &amp; delivery</h3>
               <p>Leave skates in a bag labelled with your name by the door or garage — you do not need to be home. Please give accurate details and an accessible pickup spot; if we cannot collect or return them, we will contact you to rearrange.</p>
               <h3>Service area</h3>
-              <p>Duxbury, Kingston, Marshfield, Pembroke, Rockland, Weymouth, Plymouth, Hanover, Scituate, Norwell, and Halifax, MA. Pickup &amp; delivery included in Duxbury, Marshfield &amp; Kingston; other towns may carry the trip fee shown on this site.</p>
+              <p>Duxbury, Kingston, Marshfield, Pembroke, Rockland, Weymouth, Plymouth, Hanover, Scituate, and Norwell, MA. Pickup &amp; delivery included in Duxbury, Marshfield &amp; Kingston; in the other towns, delivery is $5&ndash;$8 depending on how many stops we have there that run — your exact fee is confirmed before pickup.</p>
               <h3>Prices &amp; payment</h3>
               <p>Prices on this site may change; the price confirmed with your booking is the price you pay. Payment is due on return — cash or Venmo. No payment is taken through this website.</p>
               <h3>Risk, damage &amp; refunds</h3>
@@ -1483,7 +1493,7 @@
         function updateCalc() {
           var type = calcType.value;
           var unit = PRICES[type];
-          var fee = parseInt(calcTown.value, 10) || 0;
+          var feeTown = calcTown.value === "fee";
           var sharpening, breakText;
           if ((type === "hockey" || type === "goalie") && pairs >= 3) {
             var bundles = Math.floor(pairs / 3);
@@ -1496,9 +1506,9 @@
             sharpening = pairs * unit;
             breakText = pairs + (pairs === 1 ? " pair" : " pairs") + " of " + TYPE_NAMES[type] + " at " + money(unit) + ".";
           }
-          var tripFee = fee > 0 && pairs < 3 ? fee : 0;
-          if (fee > 0) {
-            breakText += pairs >= 3 ? " Trip fee waived — 3+ pairs." : " Plus a $5 trip fee for your town.";
+          var tripFee = feeTown ? 5 : 0;
+          if (feeTown) {
+            breakText += " Plus delivery for your town: $5\u2013$8 depending on how many stops we have there that run \u2014 the total uses the $5 minimum, and we\u2019ll confirm your exact fee before pickup.";
           } else {
             breakText += " Pickup & delivery included.";
           }
@@ -1681,9 +1691,15 @@
           "Plymouth": [41.9584, -70.6673],
           "Hanover": [42.1134, -70.8120],
           "Scituate": [42.1953, -70.7265],
-          "Norwell": [42.1604, -70.7945],
-          "Halifax": [41.9898, -70.8620]
+          "Norwell": [42.1604, -70.7945]
         };
+        /* Delivery is included in these three towns; everywhere else we
+           serve it runs $5–$8, set by how many stops are in the town that
+           run, with the exact fee confirmed before pickup. */
+        var INCLUDED_TOWNS = { "Duxbury": true, "Kingston": true, "Marshfield": true };
+        function deliveryFeeFor(town) {
+          return INCLUDED_TOWNS[town] ? "Included" : "$5\u2013$8 (confirm exact)";
+        }
         function canonTown(name) {
           if (!name) return "";
           var keys = Object.keys(TOWN_COORDS);
@@ -1693,7 +1709,7 @@
           }
           return String(name).trim();
         }
-        var SERVICE_TOWN_LIST = "Duxbury, Kingston, Marshfield, Pembroke, Rockland, Weymouth, Plymouth, Hanover, Scituate, Norwell and Halifax";
+        var SERVICE_TOWN_LIST = "Duxbury, Kingston, Marshfield, Pembroke, Rockland, Weymouth, Plymouth, Hanover, Scituate and Norwell";
         function isServiceTown(name) {
           if (!name) return false;
           var t = String(name).trim().toLowerCase();
@@ -1755,11 +1771,24 @@
         function currentTownGuess() {
           return (pickedAddr && pickedAddr.town) || parseTown(addrInput.value) || "";
         }
+        var feeNote = document.getElementById("addr-fee-note");
+        function updateFeeNote() {
+          if (!feeNote) return;
+          var town = currentTownGuess();
+          if (town && isServiceTown(town) && !INCLUDED_TOWNS[canonTown(town)]) {
+            feeNote.textContent = "Delivery to " + canonTown(town) + " is $5\u2013$8 depending on route stops that day \u2014 we\u2019ll confirm your exact fee before pickup.";
+            feeNote.hidden = false;
+          } else {
+            feeNote.hidden = true;
+            feeNote.textContent = "";
+          }
+        }
         addrInput.addEventListener("input", function () {
           addrInput.setCustomValidity("");
           var ae = document.getElementById("addr-error");
           if (ae) ae.hidden = true;
           if (pickedAddr && addrInput.value.trim() !== pickedAddr.display) pickedAddr = null;
+          updateFeeNote();
           var q = addrInput.value.trim();
           clearTimeout(addrTimer);
           if (q.length < 3) { hideSuggest(); return; }
@@ -1845,6 +1874,7 @@
               addrInput.value = item.label;
               addrInput.setCustomValidity("");
               hideSuggest();
+              updateFeeNote();
             });
             li.appendChild(btn);
             suggestBox.appendChild(li);
@@ -2034,6 +2064,7 @@
             ["Pickup", data.pickupLabel + (data.blocked ? " (requested)" : "")],
             ["Back to you", data.deliveryLabel + (data.blocked ? " (requested)" : "")],
             ["Service", data.service],
+            ["Delivery fee", data.deliveryFee],
             ["Pairs", data.pairs],
             ["Skate type", data.type],
             ["Hollow", data.hollow],
@@ -2248,6 +2279,7 @@
             email: v("bk-email"),
             address: v("bk-address"),
             town: townVal,
+            deliveryFee: deliveryFeeFor(townVal),
             service: "Pickup & delivery",
             pickupLabel: schedule.pickupLabel,
             deliveryLabel: schedule.deliveryLabel,
@@ -2272,6 +2304,7 @@
             "Pickup: " + confirmData.pickupLabel + (confirmData.blocked ? " (requested)" : ""),
             "Back to you: " + confirmData.deliveryLabel + (confirmData.blocked ? " (requested)" : ""),
             "Service: " + confirmData.service,
+            "Delivery fee: " + confirmData.deliveryFee,
             "Pairs: " + confirmData.pairs,
             "Skate type: " + confirmData.type,
             "Hollow: " + confirmData.hollow,
@@ -2294,6 +2327,7 @@
           document.getElementById("bk-autoresponse").value = autoResponse;
           document.getElementById("bk-replyto").value = confirmData.email;
           document.getElementById("bk-town").value = townVal;
+          document.getElementById("bk-delivery-fee").value = confirmData.deliveryFee;
           var availEl = document.getElementById("bk-availability");
           if (availEl) {
             if (confirmData.blocked) { availEl.setAttribute("name", "Availability"); availEl.value = "BLOCKED RUN — needs owner confirmation"; }
@@ -2422,6 +2456,7 @@
           form.reset();
           pickedAddr = null;
           hideSuggest();
+          updateFeeNote();
           var addrEl2 = document.getElementById("bk-address");
           if (addrEl2) addrEl2.setCustomValidity("");
           var mw = document.getElementById("confirm-map-wrap");
