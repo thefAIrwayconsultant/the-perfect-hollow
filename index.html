@@ -445,6 +445,12 @@
       /* Address autocomplete */
       .addr-wrap { position: relative; }
       .addr-hint { color: var(--muted); font-size: .86rem; margin-top: 7px; }
+      .addr-error {
+        margin-top: 8px; background: #fdf0ec; border: 1.5px solid #d98a76; border-radius: 10px;
+        padding: 10px 12px; font-size: .92rem; font-weight: 600; color: #7c2d1c;
+      }
+      @media (prefers-color-scheme: dark) { .addr-error { background: #3a1d16; border-color: #a85a45; color: #f3c4b4; } }
+      .addr-error[hidden] { display: none; }
       .addr-suggest {
         position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 40;
         margin: 0; padding: 6px; list-style: none; max-height: 272px; overflow-y: auto;
@@ -1027,16 +1033,22 @@
               </ul>
               <p class="drop-note">Prefer to drop your skates off yourself? Drop-offs are always welcomed — just pick &ldquo;Drop-off&rdquo; as the service type and we&rsquo;ll coordinate a time in our reply.</p>
             </div>
-            <form class="form-card" id="book-form" novalidate>
+            <form class="form-card" id="book-form" novalidate action="https://formsubmit.co/hello@theperfecthollow.com" method="POST" target="ph-submit-frame">
               <input type="text" name="_honey" id="bk-honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display: none;" />
+              <input type="hidden" name="_subject" id="bk-subject" value="" />
+              <input type="hidden" name="_template" value="table" />
+              <input type="hidden" name="_captcha" value="false" />
+              <input type="hidden" name="_autoresponse" id="bk-autoresponse" value="" />
+              <input type="hidden" name="_replyto" id="bk-replyto" value="" />
+              <input type="hidden" name="Town" id="bk-town" value="" />
               <div class="form-grid">
                 <div class="field">
                   <label for="bk-name">Your name <span class="req" aria-hidden="true">*</span></label>
-                  <input type="text" id="bk-name" name="name" autocomplete="name" required />
+                  <input type="text" id="bk-name" name="Name" autocomplete="name" required />
                 </div>
                 <div class="field">
                   <label for="bk-phone">Phone <span class="req" aria-hidden="true">*</span></label>
-                  <input type="tel" id="bk-phone" name="phone" autocomplete="tel" required />
+                  <input type="tel" id="bk-phone" name="Phone" autocomplete="tel" required />
                 </div>
                 <div class="field full">
                   <label for="bk-email">Email for your confirmation <span class="req" aria-hidden="true">*</span></label>
@@ -1045,21 +1057,22 @@
                 <div class="field full">
                   <label for="bk-address">Pickup address <span class="req" aria-hidden="true">*</span></label>
                   <div class="addr-wrap">
-                    <input type="text" id="bk-address" name="address" autocomplete="off" placeholder="Street address &amp; town — start typing, e.g. 16 King St, Duxbury" required aria-describedby="addr-hint" />
+                    <input type="text" id="bk-address" name="Pickup address" autocomplete="off" placeholder="Street address &amp; town — start typing, e.g. 16 King St, Duxbury" required aria-describedby="addr-hint" />
                     <ul class="addr-suggest" id="addr-suggest" role="listbox" aria-label="Address suggestions" hidden></ul>
                   </div>
-                  <p class="addr-hint" id="addr-hint">Start typing and tap your address when it appears — that pins your pickup spot on your confirmation map.</p>
+                  <p class="addr-hint" id="addr-hint">Start typing and tap your address when it appears — suggestions only cover the towns we serve, and picking one pins your pickup spot on your confirmation map.</p>
+                  <p class="addr-error" id="addr-error" role="alert" hidden></p>
                 </div>
                 <div class="field">
                   <label for="bk-service">Service type</label>
-                  <select id="bk-service" name="service">
+                  <select id="bk-service" name="Service">
                     <option>Pickup &amp; delivery</option>
                     <option>Drop-off</option>
                   </select>
                 </div>
                 <div class="field">
                   <label for="bk-window">Pickup window</label>
-                  <select id="bk-window" name="window">
+                  <select id="bk-window" name="Pickup window">
                     <option>Morning pickup</option>
                     <option>Afternoon pickup</option>
                     <option>Either — whatever&rsquo;s fastest</option>
@@ -1067,7 +1080,7 @@
                 </div>
                 <div class="field">
                   <label for="bk-pairs">How many pairs?</label>
-                  <select id="bk-pairs" name="pairs">
+                  <select id="bk-pairs" name="Pairs">
                     <option selected>1 pair</option>
                     <option>2 pairs</option>
                     <option>3 pairs</option>
@@ -1077,7 +1090,7 @@
                 </div>
                 <div class="field">
                   <label for="bk-type">Skate type</label>
-                  <select id="bk-type" name="type">
+                  <select id="bk-type" name="Skate type">
                     <option>Hockey</option>
                     <option>Goalie</option>
                     <option>Figure</option>
@@ -1086,7 +1099,7 @@
                 </div>
                 <div class="field">
                   <label for="bk-hollow">Your hollow</label>
-                  <select id="bk-hollow" name="hollow">
+                  <select id="bk-hollow" name="Hollow">
                     <option value="Not sure — recommend one">Not sure — recommend one</option>
                     <option value="1/2" selected>1/2&Prime; (standard, more bite)</option>
                     <option value="5/8">5/8&Prime; (more glide)</option>
@@ -1100,7 +1113,7 @@
                 </div>
                 <div class="field">
                   <label for="bk-rink">Which rink do you play at?</label>
-                  <select id="bk-rink" name="rink">
+                  <select id="bk-rink" name="Rink">
                     <option>Not sure / a few different rinks</option>
                     <option>The Bog (Kingston)</option>
                     <option>Hobomock (Pembroke)</option>
@@ -1114,7 +1127,7 @@
                 </div>
                 <div class="field full">
                   <label for="bk-notes">Anything we should know?</label>
-                  <textarea id="bk-notes" name="notes" placeholder="Where the skates will be (porch, garage, side door), game times, rush requests, a hollow you skate on that we don&rsquo;t offer yet&hellip;"></textarea>
+                  <textarea id="bk-notes" name="Notes" placeholder="Where the skates will be (porch, garage, side door), game times, rush requests, a hollow you skate on that we don&rsquo;t offer yet&hellip;"></textarea>
                 </div>
               </div>
               <div class="form-actions">
@@ -1127,6 +1140,7 @@
               </div>
               <p class="form-fine">Submitting sends your request straight to <strong>hello@theperfecthollow.com</strong> and emails you a confirmation at the address above. No account, no prepaying — pay when your skates come back.</p>
             </form>
+            <iframe name="ph-submit-frame" id="ph-submit-frame" title="" aria-hidden="true" tabindex="-1" style="position: absolute; width: 0; height: 0; border: 0; overflow: hidden;"></iframe>
             <div class="confirm-overlay" id="book-success" hidden role="dialog" aria-modal="true" aria-labelledby="success-h">
               <div class="confirm-inner">
               <div class="tick-big" aria-hidden="true">&#10003;</div>
@@ -1468,16 +1482,13 @@
           "Kingston": [42.0000, -70.7250],
           "Marshfield": [42.0916, -70.7056],
           "Pembroke": [42.0711, -70.8093],
-          "Hingham": [42.2418, -70.8898],
           "Rockland": [42.1305, -70.9162],
           "Weymouth": [42.2209, -70.9395],
           "Plymouth": [41.9584, -70.6673],
           "Hanover": [42.1134, -70.8120],
           "Scituate": [42.1953, -70.7265],
           "Norwell": [42.1604, -70.7945],
-          "Halifax": [41.9898, -70.8620],
-          "Plympton": [41.9553, -70.8137],
-          "Carver": [41.8834, -70.7625]
+          "Halifax": [41.9898, -70.8620]
         };
         function canonTown(name) {
           if (!name) return "";
@@ -1487,6 +1498,32 @@
             if (keys[i].toLowerCase() === target) return keys[i];
           }
           return String(name).trim();
+        }
+        var SERVICE_TOWN_LIST = "Duxbury, Kingston, Marshfield, Pembroke, Rockland, Weymouth, Plymouth, Hanover, Scituate, Norwell and Halifax";
+        function isServiceTown(name) {
+          if (!name) return false;
+          var t = String(name).trim().toLowerCase();
+          var keys = Object.keys(TOWN_COORDS);
+          for (var i = 0; i < keys.length; i++) {
+            if (keys[i].toLowerCase() === t) return true;
+          }
+          return false;
+        }
+        /* For a free-typed address: returns the town name when a non-service
+           town is clearly present (", Town, MA" / ", Town 02xxx" / trailing
+           ", Town"), otherwise "". A service town named anywhere wins, and
+           street-like trailing segments (Unit, St, Ave…) never count. */
+        function detectOutOfAreaTown(text) {
+          if (!text) return "";
+          if (parseTown(text)) return "";
+          var m = text.match(/,\s*([A-Za-z][A-Za-z .'-]*?)\s*,?\s*(?:MA|Massachusetts)\b/i) ||
+                  text.match(/,\s*([A-Za-z][A-Za-z .'-]*?)\s+\d{5}\b/) ||
+                  text.match(/,\s*([A-Za-z][A-Za-z .'-]*?)\s*$/);
+          if (!m) return "";
+          var cand = m[1].trim();
+          if (!cand || cand.length < 3) return "";
+          if (/\b(st|street|ave|avenue|rd|road|dr|drive|ln|lane|ct|court|blvd|boulevard|way|hwy|highway|cir|circle|pl|place|trl|trail|unit|apt|suite|ste|fl|floor)\b/i.test(cand)) return "";
+          return isServiceTown(cand) ? "" : cand;
         }
         function parseTown(text) {
           if (!text) return "";
@@ -1519,17 +1556,20 @@
         var pickedAddr = null;
         var addrTimer = null;
         var addrReqSeq = 0;
+        var suggestCache = {};
         function hideSuggest() { suggestBox.hidden = true; suggestBox.innerHTML = ""; }
         function currentTownGuess() {
           return (pickedAddr && pickedAddr.town) || parseTown(addrInput.value) || "";
         }
         addrInput.addEventListener("input", function () {
           addrInput.setCustomValidity("");
+          var ae = document.getElementById("addr-error");
+          if (ae) ae.hidden = true;
           if (pickedAddr && addrInput.value.trim() !== pickedAddr.display) pickedAddr = null;
           var q = addrInput.value.trim();
           clearTimeout(addrTimer);
           if (q.length < 3) { hideSuggest(); return; }
-          addrTimer = setTimeout(function () { fetchSuggestions(q); }, 300);
+          addrTimer = setTimeout(function () { fetchSuggestions(q); }, 250);
         });
         addrInput.addEventListener("keydown", function (ev) {
           if (ev.key === "Escape") hideSuggest();
@@ -1538,18 +1578,33 @@
           if (!suggestBox.hidden && !(ev.target.closest && ev.target.closest(".addr-wrap"))) hideSuggest();
         });
         function fetchSuggestions(q) {
+          var cacheKey = q.toLowerCase();
+          if (Object.prototype.hasOwnProperty.call(suggestCache, cacheKey)) {
+            renderSuggestions(suggestCache[cacheKey]);
+            return;
+          }
           var seq = ++addrReqSeq;
           var query = /,\s*(MA|Massachusetts)\b/i.test(q) ? q : q + ", MA";
-          var url = "https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&countrycodes=us&viewbox=-70.95,42.30,-70.55,41.85&bounded=0&q=" + encodeURIComponent(query);
+          var url = "https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&countrycodes=us&layer=address&viewbox=-70.98,42.32,-70.52,41.83&bounded=1&q=" + encodeURIComponent(query);
           fetch(url, { headers: { "Accept": "application/json" } })
             .then(function (r) { if (!r.ok) throw new Error("suggest failed"); return r.json(); })
-            .then(function (list) { if (seq === addrReqSeq) renderSuggestions(list || []); })
+            .then(function (list) {
+              list = list || [];
+              suggestCache[cacheKey] = list;
+              if (seq === addrReqSeq) renderSuggestions(list);
+            })
             .catch(function () { if (seq === addrReqSeq) hideSuggest(); });
         }
         function renderSuggestions(list) {
           suggestBox.innerHTML = "";
           var items = [];
-          list.forEach(function (p) { if (p && p.display_name) items.push(p); });
+          list.forEach(function (p) {
+            if (!p || !p.display_name) return;
+            /* Service towns only — an address outside the towns we serve
+               never reaches the dropdown. */
+            if (!isServiceTown(townFromDetails(p.address))) return;
+            items.push(p);
+          });
           items = items.slice(0, 5);
           if (!items.length) { hideSuggest(); return; }
           items.forEach(function (p) {
@@ -1711,21 +1766,59 @@
           renderConfirmationMap(data, geoState, geoPromise, seq);
         }
 
+        /* The form POSTs natively into the hidden iframe (no fetch, no CORS,
+           no response parsing). The frame's load event after the POST is the
+           success signal; its initial empty-document load is ignored because
+           no submission is in flight yet. */
+        var submitFrame = document.getElementById("ph-submit-frame");
+        var submitInFlight = false;
+        var submitTimer = null;
+        var pendingConfirm = null;
+        var addrError = document.getElementById("addr-error");
+        submitFrame.addEventListener("load", function () {
+          if (!submitInFlight) return;
+          submitInFlight = false;
+          if (submitTimer) { clearTimeout(submitTimer); submitTimer = null; }
+          sending = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Send my booking request";
+          if (pendingConfirm) {
+            var pc = pendingConfirm;
+            pendingConfirm = null;
+            populateConfirmation(pc.data, pc.geoState, pc.geoPromise, pc.seq);
+            showOverlay();
+          }
+        });
+
         form.addEventListener("submit", function (e) {
-          e.preventDefault();
-          if (sending) return;
+          if (sending) { e.preventDefault(); return; }
           var name = document.getElementById("bk-name");
           var phone = document.getElementById("bk-phone");
           var email = document.getElementById("bk-email");
           var addressEl = document.getElementById("bk-address");
-          if (!name.value.trim()) { name.focus(); name.reportValidity(); return; }
-          if (!phone.value.trim()) { phone.focus(); phone.reportValidity(); return; }
-          if (!email.value.trim() || !email.checkValidity()) { email.focus(); email.reportValidity(); return; }
+          if (!name.value.trim()) { e.preventDefault(); name.focus(); name.reportValidity(); return; }
+          if (!phone.value.trim()) { e.preventDefault(); phone.focus(); phone.reportValidity(); return; }
+          if (!email.value.trim() || !email.checkValidity()) { e.preventDefault(); email.focus(); email.reportValidity(); return; }
           if (addressEl.value.trim().length < 6) {
+            e.preventDefault();
             addressEl.setCustomValidity("Please enter your full pickup address — street and town.");
             addressEl.focus(); addressEl.reportValidity(); return;
           }
           addressEl.setCustomValidity("");
+          /* Service-area gate: a booking in a town we don't serve never
+             leaves the page. */
+          var blockedTown = "";
+          if (pickedAddr && pickedAddr.town && !isServiceTown(pickedAddr.town)) blockedTown = pickedAddr.town;
+          if (!blockedTown) blockedTown = detectOutOfAreaTown(addressEl.value);
+          if (blockedTown) {
+            e.preventDefault();
+            addrError.textContent = "We don't pick up in " + blockedTown + " yet — we currently serve " + SERVICE_TOWN_LIST + ".";
+            addrError.hidden = false;
+            addressEl.focus();
+            addrError.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
+          addrError.hidden = true;
 
           function v(id) { return document.getElementById(id).value.trim(); }
           function selText(id) {
@@ -1785,69 +1878,33 @@
             "Phone: " + confirmData.phone + "\n" +
             (confirmData.notes ? "Notes: " + confirmData.notes + "\n" : "") +
             "\nWe'll follow up shortly to confirm your pickup window.\n\nWhat happens next:\n- Leave your skates in a bag with your name on it by the door or garage for your chosen morning or afternoon pickup — no need to be home.\n- We sharpen them to your hollow and return them next day to the same spot, on time, every time.\n- Pay on return — $12 per pair for hockey and goalie skates, cash or Venmo.\n\nQuestions or a change of plans? Just reply to this email.\n\n— The Perfect Hollow · Duxbury, MA";
-          var payload = {
-            "Name": confirmData.name,
-            "Phone": confirmData.phone,
-            "Email": confirmData.email,
-            "Pickup address": confirmData.address,
-            "Pickup town": confirmData.town,
-            "Service type": confirmData.service,
-            "Pickup window": confirmData.windowLabel,
-            "Pairs": confirmData.pairs,
-            "Skate type": confirmData.type,
-            "Hollow": confirmData.hollow,
-            "Rink": confirmData.rink,
-            "Notes": confirmData.notes,
-            "_subject": subject,
-            "_template": "table",
-            "_captcha": "false",
-            "_replyto": confirmData.email,
-            "_honey": v("bk-honey"),
-            "_autoresponse": autoResponse
-          };
+          /* Fill the hidden FormSubmit fields, then let the form POST
+             natively into the hidden iframe — the handler deliberately does
+             NOT preventDefault on the success path. The iframe's load event
+             (listener above) shows the confirmation; the 12-second timer is
+             the only failure path and lands on the friendly error panel. */
+          document.getElementById("bk-subject").value = subject;
+          document.getElementById("bk-autoresponse").value = autoResponse;
+          document.getElementById("bk-replyto").value = confirmData.email;
+          document.getElementById("bk-town").value = townVal;
 
           sending = true;
+          submitInFlight = true;
           errorBox.hidden = true;
           submitBtn.disabled = true;
           submitBtn.textContent = "Sending…";
-
-          fetch("https://formsubmit.co/ajax/hello@theperfecthollow.com", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify(payload)
-          }).then(function (res) {
-            return res.text().then(function (text) {
-              var data = {};
-              try { data = text ? JSON.parse(text) : {}; } catch (parseErr) { data = { raw: text }; }
-              console.log("[Perfect Hollow] FormSubmit raw response — status:", res.status, "body:", data, text);
-              var message = (data && typeof data.message === "string") ? data.message : "";
-              var haystack = message + " " + text;
-              var successVal = data ? data.success : undefined;
-              var isSuccess = successVal === true || successVal === "true";
-              /* Before the endpoint is activated, FormSubmit replies
-                 success:"false" with an activation message — but the
-                 request WAS received (the owner gets the email). That is
-                 not a customer-facing failure, so treat it as success. */
-              var isActivation = /activat/i.test(haystack);
-              var explicitFail = successVal === false || successVal === "false";
-              if (isSuccess || isActivation || (res.ok && !explicitFail)) {
-                return { ok: true, data: data };
-              }
-              console.warn("[Perfect Hollow] FormSubmit returned an error response:", res.status, data);
-              throw new Error("FormSubmit error (status " + res.status + "): " + haystack);
-            });
-          }).then(function () {
-            populateConfirmation(confirmData, geoState, geoPromise, bookingSeq);
-            showOverlay();
-          }).catch(function (err) {
-            console.error("[Perfect Hollow] Booking submit failed:", err);
-            errorBox.hidden = false;
-            errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
-          }).then(function () {
+          pendingConfirm = { data: confirmData, geoState: geoState, geoPromise: geoPromise, seq: bookingSeq };
+          if (submitTimer) clearTimeout(submitTimer);
+          submitTimer = setTimeout(function () {
+            if (!submitInFlight) return;
+            submitInFlight = false;
+            pendingConfirm = null;
             sending = false;
             submitBtn.disabled = false;
             submitBtn.textContent = "Send my booking request";
-          });
+            errorBox.hidden = false;
+            errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 12000);
         });
 
         document.getElementById("confirm-close").addEventListener("click", function () {
@@ -1873,6 +1930,9 @@
         document.getElementById("book-another").addEventListener("click", function () {
           hideOverlay();
           bookingCounter++;
+          submitInFlight = false;
+          pendingConfirm = null;
+          if (submitTimer) { clearTimeout(submitTimer); submitTimer = null; }
           form.reset();
           pickedAddr = null;
           hideSuggest();
