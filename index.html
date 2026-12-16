@@ -357,18 +357,6 @@
       .drive-foot .df { background: rgba(121,189,232,.12); border: 1px solid rgba(121,189,232,.3); border-radius: 14px; padding: 16px 18px; color: #dcecfb; font-size: .97rem; }
       .drive-foot .df strong { color: #fff; display: block; font-family: "Oswald", sans-serif; text-transform: uppercase; letter-spacing: .05em; font-size: .9rem; margin-bottom: 4px; }
 
-      .bars { margin-top: 34px; }
-      .bars h3 { font-size: 1.3rem; font-weight: 600; margin-bottom: 4px; }
-      .bars .bsub { color: var(--muted); margin-bottom: 18px; }
-      .bar-row { padding: 9px 0; }
-      .bar-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-      .bar-top .bname { font-weight: 600; min-width: 0; }
-      .bar-top .bname span { color: var(--muted); font-weight: 500; font-size: .9rem; }
-      .bar-top .bval { font-family: "Oswald", sans-serif; font-weight: 700; white-space: nowrap; }
-      .bar-track { height: 12px; background: var(--surface-2); border-radius: 999px; margin-top: 5px; overflow: hidden; }
-      .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--navy), var(--sky-strong)); }
-      @media (prefers-color-scheme: dark) { .bar-fill { background: linear-gradient(90deg, var(--sky-strong), var(--sky)); } }
-
       /* Season slider */
       .season-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 24px; margin-top: 30px; }
       .season-card h3 { font-size: 1.35rem; font-weight: 600; margin-bottom: 6px; }
@@ -964,7 +952,7 @@
             <div class="drive-wash" aria-hidden="true"></div>
             <div class="drive-inner">
               <h3>Your usual route, mapped</h3>
-              <p class="dsub">One-way drive times from <strong>central Duxbury</strong> to the rinks and shops our skaters call home, in current traffic — and remember, sharpening is always a round trip.</p>
+              <p class="dsub">Average one-way drive times from <strong>central Duxbury</strong> to the rinks and shops our skaters call home, in typical traffic — and remember, sharpening is always a round trip.</p>
               <div class="rink-rows">
                 <div class="rink-row"><span class="rname">Pure Hockey</span><span class="rtown">Kingston</span><span class="dots" aria-hidden="true"></span><span class="rmin">14 <span>min</span></span></div>
                 <div class="rink-row"><span class="rname">The Bog</span><span class="rtown">Kingston</span><span class="dots" aria-hidden="true"></span><span class="rmin">14 <span>min</span></span></div>
@@ -979,21 +967,8 @@
                 <div class="df"><strong>One trip</strong> runs 14&ndash;30 minutes each way depending on the rink and traffic, plus parking, the counter line, and the wait — then you drive it all again.</div>
                 <div class="df"><strong>Our route instead</strong> porch &rarr; our bench &rarr; your door, back on the very next run. Your evening stays yours.</div>
               </div>
-              <p class="drive-credit">Map &copy; OpenStreetMap contributors · Drive times in current traffic</p>
+              <p class="drive-credit">Map &copy; OpenStreetMap contributors · Average drive times in typical traffic</p>
             </div>
-          </div>
-
-          <div class="bars">
-            <h3>One-way drive time from central Duxbury</h3>
-            <p class="bsub">Every minute below is one-way. A sharpening run costs you double.</p>
-            <div class="bar-row"><div class="bar-top"><span class="bname">Pure Hockey <span>· Kingston</span></span><span class="bval">14 min</span></div><div class="bar-track"><div class="bar-fill" style="width:47%"></div></div></div>
-            <div class="bar-row"><div class="bar-top"><span class="bname">The Bog <span>· Kingston</span></span><span class="bval">14 min</span></div><div class="bar-track"><div class="bar-fill" style="width:47%"></div></div></div>
-            <div class="bar-row"><div class="bar-top"><span class="bname">Hobomock <span>· Pembroke</span></span><span class="bval">18 min</span></div><div class="bar-track"><div class="bar-fill" style="width:60%"></div></div></div>
-            <div class="bar-row"><div class="bar-top"><span class="bname">Armstrong <span>· Plymouth</span></span><span class="bval">23 min</span></div><div class="bar-track"><div class="bar-fill" style="width:77%"></div></div></div>
-            <div class="bar-row"><div class="bar-top"><span class="bname">Pilgrim <span>· Hingham</span></span><span class="bval">28 min</span></div><div class="bar-track"><div class="bar-fill" style="width:93%"></div></div></div>
-            <div class="bar-row"><div class="bar-top"><span class="bname">Lovell Arena <span>· Rockland</span></span><span class="bval">29 min</span></div><div class="bar-track"><div class="bar-fill" style="width:97%"></div></div></div>
-            <div class="bar-row"><div class="bar-top"><span class="bname">Rockland Rink <span>· Rockland</span></span><span class="bval">29 min</span></div><div class="bar-track"><div class="bar-fill" style="width:97%"></div></div></div>
-            <div class="bar-row"><div class="bar-top"><span class="bname">Bavis <span>· Rockland</span></span><span class="bval">30 min</span></div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div></div>
           </div>
 
           <div class="season-card">
@@ -1019,7 +994,7 @@
                 <div class="vs-track"><div class="vs-fill porch" style="width:2%"></div></div>
               </div>
             </div>
-            <p class="fineprint">Conservative math: based on the two closest rinks to central Duxbury (The Bog at ~14 minutes and Hobomock at ~18, each way in current traffic), ~40 minutes door-to-door per round trip including parking and the counter wait. Skate at Pilgrim, Lovell, Rockland, or Bavis and each trip runs closer to an hour.</p>
+            <p class="fineprint">Conservative math: based on the two closest rinks to central Duxbury (The Bog at ~14 minutes and Hobomock at ~18, each way on average in typical traffic), ~40 minutes door-to-door per round trip including parking and the counter wait. Skate at Pilgrim, Lovell, Rockland, or Bavis and each trip runs closer to an hour.</p>
           </div>
 
           <div class="membership-banner">
