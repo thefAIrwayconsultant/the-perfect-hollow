@@ -1059,7 +1059,7 @@
                 <li>Every player&rsquo;s hollow logged by name</li>
                 <li>Coaches stop hearing about dull edges</li>
               </ul>
-              <button type="button" class="btn btn-outline waitlist-btn" data-plan="Team plan">Put my team on the list</button>
+              <button type="button" class="btn btn-outline team-btn">Ask about seasonal rates</button>
             </div>
           </div>
 
@@ -1131,6 +1131,98 @@
               <p id="waitlist-success-detail"></p>
               <p>A confirmation is headed to <strong id="waitlist-success-email">your inbox</strong>. Nothing to pay and nothing to book today — when memberships launch, waitlist families hear first.</p>
               <button type="button" class="btn btn-outline" id="waitlist-another">Add another name</button>
+            </div>
+          </div>
+
+          <div class="waitlist-card" id="team-inquiry">
+            <form id="team-form" novalidate action="https://formsubmit.co/hello@theperfecthollow.com" method="POST">
+              <input type="text" name="_honey" id="tm-honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display: none;" />
+              <input type="hidden" name="_subject" id="tm-subject" value="" />
+              <input type="hidden" name="_template" value="table" />
+              <input type="hidden" name="_captcha" value="false" />
+              <input type="hidden" name="_autoresponse" id="tm-autoresponse" value="" />
+              <input type="hidden" name="_replyto" id="tm-replyto" value="" />
+              <input type="hidden" name="Inquiry type" value="Team seasonal rates — not a sharpening booking" />
+              <p class="eyebrow" style="margin-bottom: 8px;">For teams</p>
+              <h3>Team seasonal rates — ask us</h3>
+              <p class="waitlist-sub">Coaching a roster that needs edges all season? Team rates are quoted per team, so there&rsquo;s no posted price — tell us about your roster and <strong>we&rsquo;ll reply with a seasonal rate for your team</strong>. No booking, no commitment.</p>
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="tm-team">Team / organization name <span class="req" aria-hidden="true">*</span></label>
+                  <input type="text" id="tm-team" name="Team / organization" autocomplete="organization" maxlength="100" required />
+                </div>
+                <div class="field">
+                  <label for="tm-contact">Contact name <span class="req" aria-hidden="true">*</span></label>
+                  <input type="text" id="tm-contact" name="Contact name" autocomplete="name" maxlength="80" required />
+                </div>
+                <div class="field">
+                  <label for="tm-phone">Phone <span style="color: var(--muted); font-weight: 500;">(optional)</span></label>
+                  <input type="tel" id="tm-phone" name="Phone" autocomplete="tel" inputmode="tel" maxlength="24" />
+                </div>
+                <div class="field full">
+                  <label for="tm-email">Email <span class="req" aria-hidden="true">*</span></label>
+                  <input type="email" id="tm-email" name="email" autocomplete="email" inputmode="email" maxlength="120" required />
+                </div>
+                <div class="field">
+                  <label for="tm-rink">Home rink</label>
+                  <select id="tm-rink" name="Home rink">
+                    <option>Not sure / a few different rinks</option>
+                    <option>The Bog (Kingston)</option>
+                    <option>Hobomock (Pembroke)</option>
+                    <option>Pilgrim (Hingham)</option>
+                    <option>Lovell Arena (Rockland)</option>
+                    <option>Rockland Rink (Rockland)</option>
+                    <option>Bavis (Rockland)</option>
+                    <option>Armstrong (Plymouth)</option>
+                    <option>Another rink — I&rsquo;ll name it in the notes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="tm-roster">Players on roster</label>
+                  <select id="tm-roster" name="Players on roster">
+                    <option>Up to 10 players</option>
+                    <option selected>11&ndash;15 players</option>
+                    <option>16&ndash;20 players</option>
+                    <option>21&ndash;30 players</option>
+                    <option>More than 30 players</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="tm-frequency">Pickups per week interest</label>
+                  <select id="tm-frequency" name="Pickups per week">
+                    <option>Once a week</option>
+                    <option>Twice a week</option>
+                    <option selected>Not sure</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="tm-season">Season</label>
+                  <select id="tm-season" name="Season">
+                    <option>Fall</option>
+                    <option selected>Winter</option>
+                    <option>Spring</option>
+                    <option>Full year</option>
+                    <option>Not sure</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label for="tm-notes">Notes <span style="color: var(--muted); font-weight: 500;">(optional)</span></label>
+                  <textarea id="tm-notes" name="Notes" maxlength="500" placeholder="Age group, when your season starts, practice nights, anything that shapes the quote&hellip;"></textarea>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-navy" id="tm-submit">Ask about team rates</button>
+              </div>
+              <p class="submit-error" id="tm-submit-error" role="alert" hidden></p>
+              <p class="form-validation" id="tm-validation" role="alert" hidden></p>
+              <p class="form-fine">We&rsquo;ll only contact you about your team&rsquo;s rates — no spam, and your details are never sold.</p>
+            </form>
+            <div class="waitlist-success" id="team-success" hidden role="status" aria-live="polite">
+              <div class="wl-tick" aria-hidden="true">&#10003;</div>
+              <h3>Thanks — we&rsquo;ll be in touch about seasonal team rates.</h3>
+              <p id="team-success-detail"></p>
+              <p>A confirmation is headed to <strong id="team-success-email">your inbox</strong>. We&rsquo;ll reply at that address with a seasonal rate for your roster — nothing is booked or charged by asking.</p>
+              <button type="button" class="btn btn-outline" id="team-another">Send another inquiry</button>
             </div>
           </div>
         </div>
@@ -1881,6 +1973,158 @@
           if (wlSubmitError) wlSubmitError.hidden = true;
           wlShowForm();
           document.getElementById("wl-name").focus({ preventScroll: true });
+        });
+
+        /* ============ Team seasonal-rate inquiry capture ============
+           Dedicated form next to the Team plan card — team pricing is by
+           inquiry only, so nothing here quotes a rate. Same proven send
+           pattern as the waitlist and booking forms: FormData POST to
+           FormSubmit's AJAX endpoint with mode:"no-cors", the opaque
+           response is never read, and the success state shows instantly,
+           before any network wait. */
+        var tmForm = document.getElementById("team-form");
+        var tmSuccess = document.getElementById("team-success");
+        var tmValidation = document.getElementById("tm-validation");
+        var tmSubmitError = document.getElementById("tm-submit-error");
+        var tmPageLoadAt = Date.now();
+        var tmLastSendAt = 0;
+        var tmSending = false;
+        function tmShowValidation(msg) {
+          if (!tmValidation) return;
+          tmValidation.textContent = msg;
+          tmValidation.hidden = false;
+          tmValidation.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        function tmHideValidation() { if (tmValidation) tmValidation.hidden = true; }
+        function tmShowForm() {
+          if (tmSuccess) tmSuccess.hidden = true;
+          if (tmForm) tmForm.hidden = false;
+        }
+        /* The Team plan card's button scrolls straight to this form. */
+        document.querySelectorAll(".team-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            tmShowForm();
+            document.getElementById("team-inquiry").scrollIntoView({ behavior: "smooth", block: "start" });
+            setTimeout(function () { document.getElementById("tm-team").focus({ preventScroll: true }); }, 650);
+          });
+        });
+        if (tmForm) tmForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          tmHideValidation();
+          if (tmSubmitError) tmSubmitError.hidden = true;
+          var honeyEl = document.getElementById("tm-honey");
+          if (honeyEl && honeyEl.value.trim()) { return; }
+          if (tmSending) return;
+          if (Date.now() - tmPageLoadAt < 2500) { tmShowValidation("One moment — please check your details, then tap Ask again."); return; }
+          if (tmLastSendAt && Date.now() - tmLastSendAt < 20000) { tmShowValidation("Your inquiry is already in from a moment ago — no need to send it twice."); return; }
+          var teamEl = document.getElementById("tm-team");
+          var contactEl = document.getElementById("tm-contact");
+          var emailEl = document.getElementById("tm-email");
+          if (!teamEl.value.trim()) { tmShowValidation("Please add your team or organization name so we know who the rate is for."); teamEl.focus(); return; }
+          if (!contactEl.value.trim()) { tmShowValidation("Please add a contact name so we know who to reply to."); contactEl.focus(); return; }
+          if (!emailEl.value.trim() || !emailEl.checkValidity()) { tmShowValidation("Please add a valid email — that's where your team's rate will go."); emailEl.focus(); return; }
+          function tv(id) { return document.getElementById(id).value.trim(); }
+          function tSelText(id) {
+            var s = document.getElementById(id);
+            return s.options[s.selectedIndex] ? s.options[s.selectedIndex].text : "";
+          }
+          var tmData = {
+            team: tv("tm-team"),
+            contact: tv("tm-contact"),
+            email: tv("tm-email"),
+            phone: tv("tm-phone"),
+            rink: tSelText("tm-rink"),
+            roster: tSelText("tm-roster"),
+            frequency: tSelText("tm-frequency"),
+            season: tSelText("tm-season"),
+            notes: tv("tm-notes")
+          };
+          document.getElementById("tm-subject").value = "PH Team Inquiry: " + tmData.team;
+          document.getElementById("tm-replyto").value = tmData.email;
+          document.getElementById("tm-autoresponse").value = [
+            "Thanks for asking about seasonal team rates!",
+            "",
+            "Here are the details you sent:",
+            "",
+            "Team / organization: " + tmData.team,
+            "Contact: " + tmData.contact,
+            "Home rink: " + tmData.rink,
+            "Players on roster: " + tmData.roster,
+            "Pickups per week: " + tmData.frequency,
+            "Season: " + tmData.season,
+            (tmData.phone ? "Phone: " + tmData.phone : ""),
+            (tmData.notes ? "Notes: " + tmData.notes : ""),
+            "",
+            "Team rates are quoted per roster and season, so there's no posted price — we'll reply at this email address with a seasonal rate for your team. Nothing is booked or charged by sending this inquiry.",
+            "",
+            "Questions in the meantime? Just reply to this email.",
+            "",
+            "— The Perfect Hollow · Duxbury, MA"
+          ].join(String.fromCharCode(10));
+
+          /* Capture the payload before the success swap hides the form. */
+          var formData;
+          try { formData = new FormData(tmForm); } catch (err) { formData = null; }
+
+          /* INSTANT success: swap the form for the success state right
+             now, before any network wait. Echoed values go through
+             textContent, never innerHTML. */
+          tmSending = true;
+          tmLastSendAt = Date.now();
+          var detail = document.getElementById("team-success-detail");
+          if (detail) {
+            detail.textContent = "";
+            detail.appendChild(document.createTextNode("Thanks, " + tmData.contact + " — your inquiry for "));
+            var teamStrong = document.createElement("strong");
+            teamStrong.textContent = tmData.team;
+            detail.appendChild(teamStrong);
+            detail.appendChild(document.createTextNode(" (" + tmData.roster + ", " + tmData.season.toLowerCase() + ") is in."));
+          }
+          var successEmail = document.getElementById("team-success-email");
+          if (successEmail) successEmail.textContent = tmData.email;
+          tmForm.hidden = true;
+          tmSuccess.hidden = false;
+          tmSuccess.scrollIntoView({ behavior: "smooth", block: "center" });
+
+          /* Background send — same no-cors FormSubmit pattern as the
+             waitlist and booking forms; the response is opaque and
+             never read. */
+          var sendPromise;
+          if (!formData) {
+            sendPromise = Promise.reject(new Error("no form data"));
+          } else {
+            try {
+              sendPromise = fetch("https://formsubmit.co/ajax/hello@theperfecthollow.com", {
+                method: "POST",
+                mode: "no-cors",
+                body: formData
+              });
+            } catch (err) {
+              sendPromise = Promise.reject(err);
+            }
+          }
+          sendPromise.then(function () {
+            tmSending = false;
+          }, function () {
+            /* Instant reject (e.g. offline) — bring the still-filled form
+               back with the direct-email fallback. */
+            tmSending = false;
+            tmLastSendAt = 0;
+            tmShowForm();
+            if (tmSubmitError) {
+              tmSubmitError.textContent = "Couldn't send — check your connection and try again, or email hello@theperfecthollow.com and we'll work out your team's rate.";
+              tmSubmitError.hidden = false;
+              tmSubmitError.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          });
+        });
+        var tmAnother = document.getElementById("team-another");
+        if (tmAnother) tmAnother.addEventListener("click", function () {
+          tmForm.reset();
+          tmHideValidation();
+          if (tmSubmitError) tmSubmitError.hidden = true;
+          tmShowForm();
+          document.getElementById("tm-team").focus({ preventScroll: true });
         });
 
         /* ============ Address: town lookup, geocode, autocomplete ============ */
