@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://theperfecthollow.com/sitemap.xml
