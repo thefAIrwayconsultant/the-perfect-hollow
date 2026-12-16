@@ -258,6 +258,24 @@
       .membership-banner p { color: var(--muted); max-width: 62ch; }
       .membership-banner p strong { color: var(--ink); }
 
+      /* ---------- Waitlist capture ---------- */
+      .waitlist-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 26px 24px; margin-top: 16px; scroll-margin-top: calc(84px + env(safe-area-inset-top, 0px));
+      }
+      .waitlist-card h3 { font-size: 1.45rem; font-weight: 600; margin-bottom: 8px; }
+      .waitlist-sub { color: var(--muted); max-width: 62ch; margin-bottom: 22px; }
+      .waitlist-sub strong { color: var(--ink); }
+      .waitlist-card textarea { min-height: 76px; }
+      .waitlist-success .wl-tick {
+        width: 48px; height: 48px; border-radius: 50%; background: var(--good); color: #fff;
+        display: grid; place-items: center; font-size: 1.45rem; font-weight: 800; margin-bottom: 14px;
+      }
+      .waitlist-success h3 { font-size: 1.4rem; }
+      .waitlist-success p { color: var(--muted); max-width: 62ch; margin-top: 8px; }
+      .waitlist-success p strong { color: var(--ink); }
+      .waitlist-success .btn { margin-top: 20px; }
+
       /* ---------- Pricing ---------- */
       .price-grid { display: grid; gap: 16px; margin-top: 38px; }
       @media (min-width: 640px) { .price-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -1003,7 +1021,7 @@
               <h3>Members never think about sharpening again.</h3>
               <p>That&rsquo;s where this is headed: regular morning &amp; evening pickups on your family&rsquo;s rhythm, every skater&rsquo;s hollow on file, and priority slots before big games — <strong>no booking scramble, no pro shop line, no dull edges, ever</strong>. Memberships launch once our commercial setup is in place. Nothing is sold today — join the waitlist and you&rsquo;ll be first in.</p>
             </div>
-            <button type="button" class="btn btn-navy waitlist-btn" data-note="Membership waitlist — please add me to the membership waitlist (season pass / team plan updates).">Join the membership waitlist</button>
+            <button type="button" class="btn btn-navy waitlist-btn" data-plan="Not sure">Join the membership waitlist</button>
           </div>
 
           <div class="plan-grid">
@@ -1029,7 +1047,7 @@
                 <li>We track your hollow and your rink&rsquo;s ice</li>
                 <li>No per-visit payments, no thinking about it — members never think about sharpening again</li>
               </ul>
-              <button type="button" class="btn btn-outline waitlist-btn" data-note="Season pass waitlist — please add me to the season pass waitlist.">Join the season-pass waitlist</button>
+              <button type="button" class="btn btn-outline waitlist-btn" data-plan="Season pass">Join the season-pass waitlist</button>
             </div>
             <div class="plan soon">
               <div class="ptag">For teams · Coming soon</div>
@@ -1041,7 +1059,78 @@
                 <li>Every player&rsquo;s hollow logged by name</li>
                 <li>Coaches stop hearing about dull edges</li>
               </ul>
-              <button type="button" class="btn btn-outline waitlist-btn" data-note="Team season plan waitlist — please add my team to the team season plan waitlist.">Put my team on the list</button>
+              <button type="button" class="btn btn-outline waitlist-btn" data-plan="Team plan">Put my team on the list</button>
+            </div>
+          </div>
+
+          <div class="waitlist-card" id="waitlist">
+            <form id="waitlist-form" novalidate action="https://formsubmit.co/hello@theperfecthollow.com" method="POST">
+              <input type="text" name="_honey" id="wl-honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="display: none;" />
+              <input type="hidden" name="_subject" id="wl-subject" value="" />
+              <input type="hidden" name="_template" value="table" />
+              <input type="hidden" name="_captcha" value="false" />
+              <input type="hidden" name="_autoresponse" id="wl-autoresponse" value="" />
+              <input type="hidden" name="_replyto" id="wl-replyto" value="" />
+              <input type="hidden" name="Signup type" value="Membership waitlist — not a sharpening booking" />
+              <p class="eyebrow" style="margin-bottom: 8px;">Membership waitlist</p>
+              <h3>Join the waitlist</h3>
+              <p class="waitlist-sub">Memberships aren&rsquo;t on sale yet — leave your details and <strong>you&rsquo;ll be first to hear when they open</strong>, with first claim on founding-member slots. No payment, no commitment.</p>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="wl-name">Your name <span class="req" aria-hidden="true">*</span></label>
+                  <input type="text" id="wl-name" name="Name" autocomplete="name" maxlength="80" required />
+                </div>
+                <div class="field">
+                  <label for="wl-phone">Phone <span style="color: var(--muted); font-weight: 500;">(optional)</span></label>
+                  <input type="tel" id="wl-phone" name="Phone" autocomplete="tel" inputmode="tel" maxlength="24" />
+                </div>
+                <div class="field full">
+                  <label for="wl-email">Email <span class="req" aria-hidden="true">*</span></label>
+                  <input type="email" id="wl-email" name="email" autocomplete="email" inputmode="email" maxlength="120" required />
+                </div>
+                <div class="field">
+                  <label for="wl-town">Town</label>
+                  <select id="wl-town" name="Town">
+                    <option value="" selected>Choose your town&hellip;</option>
+                    <option>Duxbury</option>
+                    <option>Kingston</option>
+                    <option>Marshfield</option>
+                    <option>Pembroke</option>
+                    <option>Rockland</option>
+                    <option>Weymouth</option>
+                    <option>Plymouth</option>
+                    <option>Hanover</option>
+                    <option>Scituate</option>
+                    <option>Norwell</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="wl-plan">Plan interest</label>
+                  <select id="wl-plan" name="Plan interest">
+                    <option>Season pass</option>
+                    <option>Family pass</option>
+                    <option>Team plan</option>
+                    <option selected>Not sure</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label for="wl-notes">Notes <span style="color: var(--muted); font-weight: 500;">(optional)</span></label>
+                  <textarea id="wl-notes" name="Notes" maxlength="500" placeholder="How many skaters in the house, your team&rsquo;s name, when your season starts&hellip;"></textarea>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-navy" id="wl-submit">Join the waitlist</button>
+              </div>
+              <p class="submit-error" id="wl-submit-error" role="alert" hidden></p>
+              <p class="form-validation" id="wl-validation" role="alert" hidden></p>
+              <p class="form-fine">We&rsquo;ll only contact you about memberships — no spam, and your details are never sold.</p>
+            </form>
+            <div class="waitlist-success" id="waitlist-success" hidden role="status" aria-live="polite">
+              <div class="wl-tick" aria-hidden="true">&#10003;</div>
+              <h3>You&rsquo;re on the list — we&rsquo;ll reach out when memberships open</h3>
+              <p id="waitlist-success-detail"></p>
+              <p>A confirmation is headed to <strong id="waitlist-success-email">your inbox</strong>. Nothing to pay and nothing to book today — when memberships launch, waitlist families hear first.</p>
+              <button type="button" class="btn btn-outline" id="waitlist-another">Add another name</button>
             </div>
           </div>
         </div>
@@ -1643,14 +1732,155 @@
           document.getElementById("book").scrollIntoView({ behavior: "smooth", block: "start" });
         });
 
-        /* ============ Waitlist buttons ============ */
+        /* ============ Membership waitlist capture ============
+           Dedicated form in the season/plans section — it does NOT touch
+           the booking form. Same proven send pattern as bookings: FormData
+           POST to FormSubmit's AJAX endpoint with mode:"no-cors", the
+           opaque response is never read, and the success state shows
+           instantly, before any network wait. */
+        var wlForm = document.getElementById("waitlist-form");
+        var wlSuccess = document.getElementById("waitlist-success");
+        var wlSubmitBtn = document.getElementById("wl-submit");
+        var wlValidation = document.getElementById("wl-validation");
+        var wlSubmitError = document.getElementById("wl-submit-error");
+        var wlPageLoadAt = Date.now();
+        var wlLastSendAt = 0;
+        var wlSending = false;
+        function wlShowValidation(msg) {
+          if (!wlValidation) return;
+          wlValidation.textContent = msg;
+          wlValidation.hidden = false;
+          wlValidation.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        function wlHideValidation() { if (wlValidation) wlValidation.hidden = true; }
+        function wlShowForm() {
+          if (wlSuccess) wlSuccess.hidden = true;
+          if (wlForm) wlForm.hidden = false;
+        }
+        /* Waitlist buttons (membership banner + plan cards) preselect the
+           plan they came from and scroll to the waitlist form itself. */
         document.querySelectorAll(".waitlist-btn").forEach(function (btn) {
           btn.addEventListener("click", function () {
-            var notes = document.getElementById("bk-notes");
-            notes.value = btn.getAttribute("data-note");
-            document.getElementById("book").scrollIntoView({ behavior: "smooth", block: "start" });
-            setTimeout(function () { document.getElementById("bk-name").focus({ preventScroll: true }); }, 650);
+            wlShowForm();
+            var plan = btn.getAttribute("data-plan");
+            var planSel = document.getElementById("wl-plan");
+            if (plan && planSel) {
+              for (var i = 0; i < planSel.options.length; i++) {
+                if (planSel.options[i].text === plan || planSel.options[i].value === plan) { planSel.selectedIndex = i; break; }
+              }
+            }
+            document.getElementById("waitlist").scrollIntoView({ behavior: "smooth", block: "start" });
+            setTimeout(function () { document.getElementById("wl-name").focus({ preventScroll: true }); }, 650);
           });
+        });
+        if (wlForm) wlForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          wlHideValidation();
+          if (wlSubmitError) wlSubmitError.hidden = true;
+          var honeyEl = document.getElementById("wl-honey");
+          if (honeyEl && honeyEl.value.trim()) { return; }
+          if (wlSending) return;
+          if (Date.now() - wlPageLoadAt < 2500) { wlShowValidation("One moment — please check your details, then tap Join again."); return; }
+          if (wlLastSendAt && Date.now() - wlLastSendAt < 20000) { wlShowValidation("You're already on the list from a moment ago — no need to join twice."); return; }
+          var nameEl = document.getElementById("wl-name");
+          var emailEl = document.getElementById("wl-email");
+          if (!nameEl.value.trim()) { wlShowValidation("Please add your name so we know who to hold a spot for."); nameEl.focus(); return; }
+          if (!emailEl.value.trim() || !emailEl.checkValidity()) { wlShowValidation("Please add a valid email — that's how we'll reach you when memberships open."); emailEl.focus(); return; }
+          function wv(id) { return document.getElementById(id).value.trim(); }
+          function wSelText(id) {
+            var s = document.getElementById(id);
+            return s.options[s.selectedIndex] ? s.options[s.selectedIndex].text : "";
+          }
+          var wlData = {
+            name: wv("wl-name"),
+            email: wv("wl-email"),
+            phone: wv("wl-phone"),
+            town: wSelText("wl-town"),
+            plan: wSelText("wl-plan"),
+            notes: wv("wl-notes")
+          };
+          document.getElementById("wl-subject").value = "PH Waitlist: " + wlData.plan + " — " + wlData.name;
+          document.getElementById("wl-replyto").value = wlData.email;
+          document.getElementById("wl-autoresponse").value = [
+            "You're on the list!",
+            "",
+            "Thanks for joining The Perfect Hollow membership waitlist — here are the details you sent:",
+            "",
+            "Name: " + wlData.name,
+            "Plan interest: " + wlData.plan,
+            (wlData.town ? "Town: " + wlData.town : ""),
+            (wlData.phone ? "Phone: " + wlData.phone : ""),
+            (wlData.notes ? "Notes: " + wlData.notes : ""),
+            "",
+            "Memberships aren't on sale yet and nothing is charged today. We'll contact you at this email address as soon as memberships open — waitlist families hear first and get first claim on founding-member slots.",
+            "",
+            "Questions in the meantime? Just reply to this email.",
+            "",
+            "— The Perfect Hollow · Duxbury, MA"
+          ].join(String.fromCharCode(10));
+
+          /* Capture the payload before the success swap hides the form. */
+          var formData;
+          try { formData = new FormData(wlForm); } catch (err) { formData = null; }
+
+          /* INSTANT success: swap the form for the success state right
+             now, before any network wait. Echoed values go through
+             textContent, never innerHTML. */
+          wlSending = true;
+          wlLastSendAt = Date.now();
+          var detail = document.getElementById("waitlist-success-detail");
+          if (detail) {
+            detail.textContent = "";
+            detail.appendChild(document.createTextNode("Thanks, " + wlData.name + " — you're down for "));
+            var planStrong = document.createElement("strong");
+            planStrong.textContent = wlData.plan;
+            detail.appendChild(planStrong);
+            detail.appendChild(document.createTextNode(" updates" + (wlData.town ? " in " + wlData.town : "") + "."));
+          }
+          var successEmail = document.getElementById("waitlist-success-email");
+          if (successEmail) successEmail.textContent = wlData.email;
+          wlForm.hidden = true;
+          wlSuccess.hidden = false;
+          wlSuccess.scrollIntoView({ behavior: "smooth", block: "center" });
+
+          /* Background send — same no-cors FormSubmit pattern as the
+             booking form; the response is opaque and never read. */
+          var sendPromise;
+          if (!formData) {
+            sendPromise = Promise.reject(new Error("no form data"));
+          } else {
+            try {
+              sendPromise = fetch("https://formsubmit.co/ajax/hello@theperfecthollow.com", {
+                method: "POST",
+                mode: "no-cors",
+                body: formData
+              });
+            } catch (err) {
+              sendPromise = Promise.reject(err);
+            }
+          }
+          sendPromise.then(function () {
+            wlSending = false;
+          }, function () {
+            /* Instant reject (e.g. offline) — bring the still-filled form
+               back with the direct-email fallback. */
+            wlSending = false;
+            wlLastSendAt = 0;
+            wlShowForm();
+            if (wlSubmitError) {
+              wlSubmitError.textContent = "Couldn't send — check your connection and try again, or email hello@theperfecthollow.com and we'll add you to the list.";
+              wlSubmitError.hidden = false;
+              wlSubmitError.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          });
+        });
+        var wlAnother = document.getElementById("waitlist-another");
+        if (wlAnother) wlAnother.addEventListener("click", function () {
+          wlForm.reset();
+          wlHideValidation();
+          if (wlSubmitError) wlSubmitError.hidden = true;
+          wlShowForm();
+          document.getElementById("wl-name").focus({ preventScroll: true });
         });
 
         /* ============ Address: town lookup, geocode, autocomplete ============ */
