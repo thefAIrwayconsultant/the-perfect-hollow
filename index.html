@@ -104,13 +104,14 @@
         border-bottom: 1px solid rgba(121,189,232,.25);
       }
       .site-head .wrap { display: flex; align-items: center; gap: 16px; min-height: 60px; }
-      .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: #fff; margin-right: auto; }
+      .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: #fff; margin-right: auto; }
       .brand .mono {
         width: 38px; height: 38px; border-radius: 10px; background: var(--sky); color: var(--navy-deep);
-        display: grid; place-items: center; font-family: "Oswald", sans-serif; font-weight: 700; font-size: 1rem; flex: none;
+        display: grid; place-items: center; font-family: "Oswald", sans-serif; font-weight: 700; font-size: 1rem; flex: none; align-self: center;
       }
-      .brand .bname { font-family: "Oswald", sans-serif; text-transform: uppercase; font-weight: 700; font-size: 1.02rem; line-height: 1.05; letter-spacing: .04em; white-space: nowrap; }
-      .brand .bsub { font-size: .72rem; color: var(--sky); letter-spacing: .08em; text-transform: uppercase; font-weight: 600; white-space: nowrap; }
+      .brand-text { display: flex; flex-direction: column; justify-content: center; gap: 3px; line-height: 1; min-width: 0; }
+      .brand .bname { display: block; font-family: "Oswald", sans-serif; text-transform: uppercase; font-weight: 700; font-size: 1.02rem; line-height: 1; letter-spacing: .04em; white-space: nowrap; }
+      .brand .bsub { display: block; font-size: .72rem; line-height: 1; color: var(--sky); letter-spacing: .08em; text-transform: uppercase; font-weight: 600; white-space: nowrap; }
       .head-nav { display: none; gap: 22px; flex: none; }
       .head-nav a { color: #dcecfb; text-decoration: none; font-weight: 600; font-size: .95rem; padding: 10px 2px; white-space: nowrap; }
       .head-nav a:hover { color: var(--sky); }
@@ -448,11 +449,11 @@
       /* ---------- Mobile top banner polish (<=859px) ---------- */
       @media (max-width: 859px) {
         .site-head .wrap { min-height: 56px; gap: 10px; padding: 6px 14px; }
-        .brand { gap: 8px; min-width: 0; flex: 1 1 auto; }
-        .brand > span { min-width: 0; }
+        .brand { gap: 8px; min-width: 0; flex: 1 1 auto; align-items: center; }
+        .brand-text { gap: 3px; justify-content: center; }
         .brand .mono { width: 34px; height: 34px; border-radius: 9px; font-size: .92rem; }
-        .brand .bname { font-size: .9rem; letter-spacing: .03em; white-space: nowrap; line-height: 1.1; }
-        .brand .bsub { font-size: .6rem; letter-spacing: .05em; white-space: nowrap; display: inline-block; margin-top: 2px; }
+        .brand .bname { font-size: .9rem; letter-spacing: .03em; white-space: nowrap; line-height: 1; }
+        .brand .bsub { font-size: .6rem; letter-spacing: .05em; white-space: nowrap; line-height: 1; }
         .head-book { white-space: nowrap; flex: none; font-size: .8rem; padding: 8px 13px; min-height: 40px; letter-spacing: .03em; }
         .hero .wrap { padding-top: 28px; padding-bottom: 56px; }
         .hero-shade { background: linear-gradient(180deg, rgba(4,16,31,.93) 0%, rgba(8,46,88,.86) 70%, rgba(8,46,88,.8) 100%); }
@@ -486,8 +487,8 @@
       <div class="wrap">
         <a class="brand" href="#top" aria-label="The Perfect Hollow — back to top">
           <span class="mono" aria-hidden="true">PH</span>
-          <span>
-            <span class="bname">The Perfect Hollow</span><br />
+          <span class="brand-text">
+            <span class="bname">The Perfect Hollow</span>
             <span class="bsub">Skate Sharpening · Duxbury</span>
           </span>
         </a>
