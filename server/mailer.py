@@ -244,8 +244,12 @@ def render_delivered(booking):
     out = swap(out, f">{SAMPLE_RETURN}<", f">{ret}<", "delivered window")
     out = swap(out, f">{SAMPLE_SKATES}<", f">{skates}<", "skates")
     out = out.replace("SAMPLECODE", str(booking["code"]))
-    if "SAMPLECODE" in out or "Brian Test" in out:
-        raise RenderError("sample value still present after delivered render")
+    if "SAMPLECODE" in out:
+        raise RenderError("sample code still present after delivered render")
+    for sample, actual in ((SAMPLE_NAME, booking["name"]),
+                           (SAMPLE_ADDRESS, booking["address"])):
+        if actual != sample and sample in out:
+            raise RenderError(f"sample value still present after render: {sample!r}")
     return "Your skates have been delivered — The Perfect Hollow", out
 
 

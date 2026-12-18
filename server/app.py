@@ -205,8 +205,8 @@ def create_booking():
                           (code, name, email, phone, venmo, address, town,
                            pickup_label, return_label, pairs, skate_type,
                            hollow, total, stage, needs_confirmation, stage1_at,
-                           email_status)
-                        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,1,%s,now(),%s)
+                           email_status, test)
+                        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,1,%s,now(),%s,%s)
                         RETURNING *
                         """,
                         (
@@ -225,6 +225,7 @@ def create_booking():
                             data.get("total"),
                             bool(data.get("needs_confirmation")),
                             "pending" if data.get("email_status") == "pending" else "none",
+                            bool(data.get("test")),
                         ),
                     )
                     row = cur.fetchone()
