@@ -61,6 +61,9 @@ def ensure_columns():
             cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS email_status text")
             cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS email_id text")
             cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS archived boolean NOT NULL DEFAULT false")
+            cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS followup_status text")
+            cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS followup_id text")
+            cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS followup_at timestamptz")
             cur.execute("UPDATE ph_bookings SET email_status = 'none' WHERE email_status IS NULL AND created_at < now() - interval '1 minute'")
             cur.execute("ALTER TABLE ph_bookings ALTER COLUMN email_status SET DEFAULT 'pending'")
             cur.execute("ALTER TABLE ph_bookings ALTER COLUMN email_status SET NOT NULL")
@@ -500,6 +503,48 @@ def set_archived(code):
     if row is None:
         return jsonify({"error": "booking not found"}), 404
     return jsonify(serialize(row))
+
+
+@app.post("/api/bookings/<code>/followup-email")
+@require_admin
+def send_followup(code):
+    """Send the delivered + tip email for a booking. Only for bookings at
+    stage 5 (delivered), and only once — a booking whose follow-up already
+    went out returns already_sent instead of emailing twice."""
+    ensure_columns()
+    booking = fetch_booking(code)
+    if booking is None:
+        return jsonify({"error": "booking not found"}), 404
+    if booking.get("stage") != 5:
+        return jsonify({"error": "booking is not delivered yet"}), 400
+    if booking.get("followup_status") == "sent":
+        return jsonify({"status": "already_sent",
+                        "followup_id": booking.get("followup_id")})
+    if not RESEND_API_KEY:
+        return jsonify({"error": "email is not configured on the server"}), 503
+    status, result = mailer.send_followup_email(RESEND_API_KEY, booking)
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            if status == "sent":
+                cur.execute(
+                    "UPDATE ph_bookings SET followup_status = 'sent', "
+                    "followup_id = %s, followup_at = now(), updated_at = now() "
+                    "WHERE code = %s",
+                    (result, code),
+                )
+            else:
+                cur.execute(
+                    "UPDATE ph_bookings SET followup_status = 'failed', "
+                    "updated_at = now() WHERE code = %s",
+                    (code,),
+                )
+        conn.commit()
+    finally:
+        conn.close()
+    if status != "sent":
+        return jsonify({"status": "failed", "error": result}), 502
+    return jsonify({"status": "sent", "followup_id": result})
 
 
 TRACKER_PAGE = """<!DOCTYPE html>

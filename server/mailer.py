@@ -23,6 +23,7 @@ import urllib.request
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIRMED_TPL = os.path.join(BASE_DIR, "email_templates", "email-confirmed.html")
 FOLLOWUP_TPL = os.path.join(BASE_DIR, "email_templates", "email-follow-up.html")
+DELIVERED_TPL = os.path.join(BASE_DIR, "email_templates", "email-delivered.html")
 QR_B64 = os.path.join(BASE_DIR, "assets", "venmo-qr-card.b64")
 
 FROM = "The Perfect Hollow <hello@theperfecthollow.com>"
@@ -216,5 +217,46 @@ def send_booking_email(api_key, booking, track_url):
     ok, result = send_via_resend(
         api_key, booking["email"], subject, html_body,
         with_qr=not booking.get("needs_confirmation"),
+    )
+    return ("sent", result) if ok else ("failed", result)
+
+
+def render_delivered(booking):
+    """Delivered-confirmation + tip email. booking keys: name, email,
+    address, town, return_label, pairs, skate_type, hollow, code.
+    Returns (subject, html_body)."""
+    first = str(booking["name"]).strip().split()[0]
+    name = esc(booking["name"])
+    address = str(booking["address"]).strip()
+    town = str(booking.get("town", "") or "").strip()
+    if town and town.lower() not in address.lower():
+        address = f"{address}, {town}"
+    address = esc(address)
+    ret = esc(booking["return_label"])
+    _, pairs_str = norm_pairs(booking["pairs"])
+    skates = esc(f"{pairs_str} · {booking['skate_type']} · {norm_hollow(booking['hollow'])} hollow")
+
+    out = _load(DELIVERED_TPL)
+    out = swap(out, "Your skates are back, Brian.",
+               f"Your skates are back, {esc(first)}.", "greeting")
+    out = swap(out, f">{SAMPLE_NAME}<", f">{name}<", "name")
+    out = swap(out, f">{SAMPLE_ADDRESS}<", f">{address}<", "address")
+    out = swap(out, f">{SAMPLE_RETURN}<", f">{ret}<", "delivered window")
+    out = swap(out, f">{SAMPLE_SKATES}<", f">{skates}<", "skates")
+    out = out.replace("SAMPLECODE", str(booking["code"]))
+    if "SAMPLECODE" in out or "Brian Test" in out:
+        raise RenderError("sample value still present after delivered render")
+    return "Your skates have been delivered — The Perfect Hollow", out
+
+
+def send_followup_email(api_key, booking):
+    """Render + send the delivered/tip email.
+    Returns (status, email_id): status is 'sent' or 'failed'."""
+    try:
+        subject, html_body = render_delivered(booking)
+    except RenderError as e:
+        return "failed", f"render error: {e}"
+    ok, result = send_via_resend(
+        api_key, booking["email"], subject, html_body, with_qr=False,
     )
     return ("sent", result) if ok else ("failed", result)
