@@ -804,7 +804,7 @@
             <div class="step">
               <span class="num">1</span>
               <h3>Book a pickup</h3>
-              <p>Tell us how many pairs and your hollow, then leave the skates <strong>on your porch or by the garage</strong> somewhere easy to spot &mdash; no bag required (a name on them helps), and if we can&rsquo;t find them we may miss them. No need to be home — your skates ride the <strong>next run out</strong>, and your confirmation shows exactly when.</p>
+              <p>Tell us how many pairs and your hollow, then leave the skates <strong>on your porch or by the garage</strong> somewhere easy to spot &mdash; no bag required (a name on them helps), and if we can&rsquo;t find them we may miss them. No need to be home — you pick your pickup run when you book, and your confirmation shows exactly when.</p>
             </div>
             <div class="step">
               <span class="num">2</span>
@@ -817,7 +817,7 @@
               <p>Your skates come back <strong>on the run after pickup — that evening for morning pickups, the next morning for evening ones</strong> — to the same spot, ready for practice, the game, or the pond. You know they&rsquo;re sharp before you leave the house. We send a Venmo request when your booking is confirmed — just tap to pay before your pickup window.</p>
             </div>
           </div>
-          <p class="runs-note">Two runs a day — morning 8–10 and evening 6–8. Book ahead and your skates ride the next run out and come back on the one after.</p>
+          <p class="runs-note">Two runs a day — morning 8–10 and evening 6–8. Pick your pickup run when you book — morning or evening — and your skates come back on the run after.</p>
         </div>
       </section>
 
@@ -1349,7 +1349,7 @@
             <div class="before-card">
               <h3>Before you book</h3>
               <ul>
-                <li>Two runs a day — morning 8–10, evening 6–8. Your skates ride the next run out, and the form shows your pickup and return windows before you send.</li>
+                <li>Two runs a day — morning 8–10, evening 6–8. You pick your pickup run, and the form shows your pickup and return windows before you send.</li>
                 <li>Leave skates somewhere easy to find by the door or garage &mdash; no bag required; a name on them helps.</li>
                 <li>You don&rsquo;t need to be home for pickup or delivery.</li>
                 <li>Skates come back on the run after pickup — morning pickups return that evening, evening pickups the next morning — same spot, on time, every time.</li>
@@ -1376,6 +1376,11 @@
                 <span><strong>Pickup:</strong> <span id="run-pickup">the next run out</span> &middot; <strong>Back to you:</strong> <span id="run-delivery">the run after</span></span>
               </div>
               <div class="form-grid">
+                <div class="field full" id="pickup-run-field">
+                  <label for="bk-pickup-run">Pickup time <span class="req" aria-hidden="true">*</span></label>
+                  <select id="bk-pickup-run" name="Pickup run"></select>
+                  <p class="addr-hint">Pick the run that suits you — your skates come back on the run right after.</p>
+                </div>
                 <div class="field">
                   <label for="bk-name">Your name <span class="req" aria-hidden="true">*</span></label>
                   <input type="text" id="bk-name" name="Name" autocomplete="name" maxlength="80" required />
@@ -1507,7 +1512,7 @@
             </details>
             <details class="faq">
               <summary>How fast do I get my skates back?</summary>
-              <p class="a">Fast — usually the same day. We run <strong>two pickup and delivery runs a day, morning 8–10 and evening 6–8</strong>. Book ahead and your skates ride the next run out and come back on the one after: morning pickups are back that evening, evening pickups are back the next morning, always to the same spot. Your confirmation shows both windows — the booking form shows them before you even send it. If you&rsquo;ve got a game or a lesson coming up fast, mention it in your booking notes and we&rsquo;ll do our best.</p>
+              <p class="a">Fast — usually the same day. We run <strong>two pickup and delivery runs a day, morning 8–10 and evening 6–8</strong>. Pick your pickup run when you book and your skates come back on the run after it: morning pickups are back that evening, evening pickups are back the next morning, always to the same spot. Your confirmation shows both windows — the booking form shows them before you even send it. If you&rsquo;ve got a game or a lesson coming up fast, mention it in your booking notes and we&rsquo;ll do our best.</p>
             </details>
             <details class="faq">
               <summary>We have multiple skaters in the house. Is there a bulk discount?</summary>
@@ -2414,7 +2419,7 @@
           { date: "2026-12-22", run: "ALL" },
           { date: "2026-12-23", run: "ALL" },
           { date: "2026-12-24", run: "ALL" },
-          { date: "2026-12-25", run: "AM" }
+          { date: "2026-12-25", run: "ALL" }
         ];
 
         /* ===== Holidays — never promised =====
@@ -2478,8 +2483,80 @@
             blocked: isRunBlocked(pickup.day.iso, pickup.run.id)
           };
         }
+        var utcFullDayFmt = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long" });
+        function etDay(offset) {
+          var p = partsMap(etNowFmt, new Date());
+          var d = new Date(Date.UTC(parseInt(p.year, 10), ET_MONTHS[p.month] || 0, parseInt(p.day, 10) + offset));
+          var bp = partsMap(utcDayFmt, d);
+          var rel = offset === 0 ? "Today" : offset === 1 ? "Tomorrow" : utcFullDayFmt.format(d);
+          return { rel: rel, weekday: bp.weekday, month: bp.month, day: bp.day, iso: d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate()) };
+        }
+        function slotLabel(slot) { return slot.day.rel + " (" + slot.day.weekday + ", " + slot.day.month + " " + slot.day.day + ") " + slot.run.range; }
+        function scheduleFor(pickup) {
+          var delivery = pickup.run.id === "AM"
+            ? { day: pickup.day, run: RUN_EVENING }
+            : { day: etDay(pickup.offset + 1), run: RUN_MORNING };
+          return {
+            pickupLabel: slotLabel(pickup),
+            deliveryLabel: slotLabel(delivery),
+            pickupShort: "Pickup " + pickup.day.weekday + " " + pickup.run.shortRange,
+            deliveryPhrase: delivery.day.rel.toLowerCase() + ", " + delivery.run.range,
+            pickupDate: pickup.day.iso,
+            pickupRun: pickup.run.id,
+            blocked: false
+          };
+        }
+        var pickupOpts = [];
+        function pickupOptions() {
+          var p = partsMap(etNowFmt, new Date());
+          var hour = parseInt(p.hour, 10) % 24;
+          var out = [];
+          for (var off = 0; off < 14 && out.length < 8; off++) {
+            var day = etDay(off);
+            var runs = [RUN_MORNING, RUN_EVENING];
+            for (var r = 0; r < runs.length; r++) {
+              if (out.length >= 8) break;
+              if (off === 0) {
+                if (runs[r].id === "AM" && hour >= 8) continue;
+                if (runs[r].id === "PM" && hour >= 18) continue;
+              }
+              if (isRunBlocked(day.iso, runs[r].id)) continue;
+              out.push({ day: day, run: runs[r], offset: off });
+            }
+          }
+          return out;
+        }
+        function populatePickupSelect() {
+          var sel = document.getElementById("bk-pickup-run");
+          if (!sel) return;
+          var prev = sel.value;
+          pickupOpts = pickupOptions();
+          sel.innerHTML = "";
+          pickupOpts.forEach(function (o) {
+            var el = document.createElement("option");
+            el.value = o.day.iso + "|" + o.run.id;
+            el.textContent = o.day.rel + ", " + o.day.month + " " + o.day.day + " \u00b7 " + o.run.range;
+            sel.appendChild(el);
+          });
+          if (prev) {
+            for (var i = 0; i < sel.options.length; i++) {
+              if (sel.options[i].value === prev) { sel.selectedIndex = i; break; }
+            }
+          }
+          var wrap = document.getElementById("pickup-run-field");
+          if (wrap) wrap.style.display = pickupOpts.length ? "" : "none";
+        }
         function refreshRunLine() {
-          var s = computeSchedule();
+          var sel = document.getElementById("bk-pickup-run");
+          var s = null;
+          if (sel) {
+            populatePickupSelect();
+            if (pickupOpts.length) {
+              var idx = sel.selectedIndex >= 0 ? sel.selectedIndex : 0;
+              if (pickupOpts[idx]) s = scheduleFor(pickupOpts[idx]);
+            }
+          }
+          if (!s) s = computeSchedule();
           var rp = document.getElementById("run-pickup");
           var rd = document.getElementById("run-delivery");
           if (rp) rp.textContent = s.pickupLabel;
@@ -2491,6 +2568,8 @@
           return s;
         }
         refreshRunLine();
+        var pickupSelEl = document.getElementById("bk-pickup-run");
+        if (pickupSelEl) pickupSelEl.addEventListener("change", refreshRunLine);
         setInterval(refreshRunLine, 30000);
         document.addEventListener("visibilitychange", function () { if (!document.hidden) refreshRunLine(); });
         function escapeHtml(s) {
