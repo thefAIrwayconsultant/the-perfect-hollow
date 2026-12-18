@@ -188,6 +188,21 @@ def healthz():
     return "ok", 200, {"Content-Type": "text/plain"}
 
 
+_LOGO_PNG = None
+
+
+@app.get("/logo.png")
+def logo_png():
+    """The PH roundel logo (256px), served for email headers."""
+    global _LOGO_PNG
+    if _LOGO_PNG is None:
+        import base64
+
+        with open(os.path.join(os.path.dirname(__file__), "assets", "logo-roundel.b64")) as fh:
+            _LOGO_PNG = base64.b64decode(fh.read())
+    return _LOGO_PNG, 200, {"Content-Type": "image/png", "Cache-Control": "public, max-age=86400"}
+
+
 @app.post("/api/bookings")
 @require_admin
 def create_booking():
