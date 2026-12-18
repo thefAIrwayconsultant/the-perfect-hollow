@@ -439,6 +439,23 @@ def set_stage(code):
     return jsonify(serialize(row))
 
 
+@app.delete("/api/bookings/<code>")
+@require_admin
+def delete_booking(code):
+    ensure_columns()
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM ph_bookings WHERE code = %s", (code,))
+            deleted = cur.rowcount
+            conn.commit()
+    finally:
+        conn.close()
+    if not deleted:
+        return jsonify({"error": "booking not found"}), 404
+    return jsonify({"deleted": code})
+
+
 TRACKER_PAGE = """<!DOCTYPE html>
 <html lang="en">
 <head>
