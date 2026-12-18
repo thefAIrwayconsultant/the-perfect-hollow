@@ -442,6 +442,25 @@ def set_stage(code):
     return jsonify(serialize(row))
 
 
+@app.post("/api/bookings/delete-tests")
+@require_admin
+def delete_tests():
+    ensure_columns()
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "DELETE FROM ph_bookings WHERE test = true "
+                "OR name ILIKE 'Pip Test%' OR name ILIKE 'Stress Test%' "
+                "RETURNING code"
+            )
+            codes = [r[0] for r in cur.fetchall()]
+            conn.commit()
+    finally:
+        conn.close()
+    return jsonify({"deleted": len(codes), "codes": codes})
+
+
 @app.delete("/api/bookings/<code>")
 @require_admin
 def delete_booking(code):
