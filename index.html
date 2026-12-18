@@ -2588,17 +2588,6 @@
             if (tc) return { lat: tc[0], lon: tc[1], exact: false };
             return null;
           }
-          function setMap(lat, lon, dLon, dLat, captionText) {
-            lat = parseFloat(lat); lon = parseFloat(lon);
-            if (!isFinite(lat) || !isFinite(lon)) return;
-            var bbox = (lon - dLon) + "," + (lat - dLat) + "," + (lon + dLon) + "," + (lat + dLat);
-            iframe.style.opacity = "0.35";
-            /* Slight overscale that settles to 1 on load — smooths the jump between zoom stages */
-            if (!reduced) iframe.style.transform = "scale(1.07)";
-            iframe.src = "https://www.openstreetmap.org/export/embed.html?bbox=" + encodeURIComponent(bbox) + "&layer=mapnik&marker=" + encodeURIComponent(lat + "," + lon);
-            if (captionText) caption.textContent = captionText;
-            wrap.hidden = false;
-          }
           function exactCaption() {
             var parts = [];
             if (data.address) parts.push(data.address);
@@ -2613,40 +2602,50 @@
             pin.classList.remove("pin-waiting");
             pin.classList.add("pin-drop");
           }
-          var streetApplied = false;
-          /* Stage 0 — wide view centered on the customer's spot, immediately,
-             so every stage of the zoom keeps the pin point dead-center */
+          /* One single map load at street level. The old staged zoom swapped
+             the embed src three times in 1.5s, forcing a full tile reload at
+             every stage — the final view often showed blank, half-loaded
+             tiles. The zoom feel now comes from a CSS scale settle on the
+             one loaded map, and the pin drops once tiles have loaded. */
+          var pinDropped = false;
+          function dropPinOnce() {
+            if (pinDropped || seq !== bookingCounter) return;
+            pinDropped = true;
+            if (skeleton) skeleton.hidden = true;
+            dropPin();
+          }
+          function setMap(lat, lon, captionText, animate) {
+            lat = parseFloat(lat); lon = parseFloat(lon);
+            if (!isFinite(lat) || !isFinite(lon)) return;
+            var bbox = (lon - 0.012) + "," + (lat - 0.007) + "," + (lon + 0.012) + "," + (lat + 0.007);
+            pinDropped = false;
+            if (pin) { pin.classList.remove("pin-drop"); pin.classList.add("pin-waiting"); }
+            iframe.style.opacity = "0.35";
+            iframe.style.transform = (!reduced && animate) ? "scale(1.55)" : "scale(1)";
+            var onLoad = function () {
+              iframe.removeEventListener("load", onLoad);
+              if (seq !== bookingCounter) return;
+              iframe.style.opacity = "1";
+              iframe.style.transform = "scale(1)";
+              mapLater(dropPinOnce, reduced ? 0 : 400);
+            };
+            iframe.addEventListener("load", onLoad);
+            iframe.src = "https://www.openstreetmap.org/export/embed.html?bbox=" + encodeURIComponent(bbox) + "&layer=mapnik&marker=" + encodeURIComponent(lat + "," + lon);
+            if (captionText) caption.textContent = captionText;
+            wrap.hidden = false;
+            /* Fallback: if the embed is slow, settle and drop the pin anyway */
+            mapLater(function () {
+              if (seq !== bookingCounter) return;
+              iframe.style.opacity = "1";
+              iframe.style.transform = "scale(1)";
+              dropPinOnce();
+            }, 4500);
+          }
           var start = targetCoords();
-          if (start) setMap(start.lat, start.lon, 0.28, 0.24, "South Shore \u2014 finding your pickup\u2026");
-          else setMap(42.07, -70.71, 0.28, 0.24, "South Shore \u2014 finding your pickup\u2026");
-          if (reduced) {
-            var rc = targetCoords();
-            if (rc) {
-              streetApplied = true;
-              setMap(rc.lat, rc.lon, 0.012, 0.007, rc.exact ? exactCaption() : ((data.town || "Your town") + ", MA \u2014 town center"));
-              if (pin) { pin.classList.remove("pin-waiting"); pin.classList.add("pin-drop"); }
-            }
+          if (start) {
+            setMap(start.lat, start.lon, start.exact ? exactCaption() : ((data.town || "Your town") + ", MA \u2014 town center"), true);
           } else {
-            /* Stage 1 — town view at ~700ms */
-            mapLater(function () {
-              if (seq !== bookingCounter) return;
-              var t = targetCoords();
-              if (t) setMap(t.lat, t.lon, 0.055, 0.038, (data.town && data.town !== "Unknown" ? data.town : "Your town") + ", MA");
-            }, 700);
-            /* Stage 2 — street-level view at ~1500ms */
-            mapLater(function () {
-              if (seq !== bookingCounter) return;
-              var t2 = targetCoords();
-              if (t2) {
-                streetApplied = true;
-                setMap(t2.lat, t2.lon, 0.012, 0.007, t2.exact ? exactCaption() : ((data.town || "Your town") + ", MA \u2014 town center"));
-              }
-            }, 1500);
-            /* Stage 3 — skate pin drops at ~1800ms (sequence done by ~2.2s) */
-            mapLater(function () {
-              if (seq !== bookingCounter) return;
-              if (targetCoords()) dropPin();
-            }, 1800);
+            setMap(42.07, -70.71, "South Shore \u2014 finding your pickup\u2026", true);
           }
           geoPromise.then(function () {
             if (seq !== bookingCounter) return;
@@ -2655,11 +2654,13 @@
               data.town = geoState.town;
               renderConfirmRows();
             }
-            if (geoState.coords && streetApplied) {
-              /* Geocode landed after the street stage — re-run the final zoom to the precise point and re-drop the pin */
-              setMap(geoState.coords.lat, geoState.coords.lon, 0.012, 0.007, exactCaption());
-              mapLater(function () { if (seq === bookingCounter) dropPin(); }, 200);
-            } else if (!geoState.coords && !targetCoords()) {
+            if (geoState.coords) {
+              /* Map opened on a town center and the exact address has since
+                 geocoded — reload once at the precise point */
+              if (!start || !start.exact) {
+                setMap(geoState.coords.lat, geoState.coords.lon, exactCaption(), false);
+              }
+            } else if (!targetCoords()) {
               wrap.hidden = true;
             }
           });
