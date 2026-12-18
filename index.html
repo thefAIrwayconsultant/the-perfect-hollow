@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.tile.openstreetmap.org https://www.openstreetmap.org; frame-src https://www.openstreetmap.org; connect-src 'self' https://formsubmit.co https://photon.komoot.io https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action https://formsubmit.co" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.tile.openstreetmap.org https://www.openstreetmap.org; frame-src https://www.openstreetmap.org; connect-src 'self' https://formsubmit.co https://track.theperfecthollow.com https://photon.komoot.io https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action https://formsubmit.co" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="theme-color" content="#082E58" />
     <meta name="description" content="The Perfect Hollow — white-glove skate sharpening with morning &amp; evening porch pickup runs (8–10 AM and 6–8 PM) in the South Shore, MA area. No pro shop line. Skates done on time, every time. $12 a pair." />
@@ -2862,6 +2862,43 @@
               submitError.hidden = false;
             }
           });
+
+          /* Tracker intake: fire-and-forget POST to the tracker
+             backend, which stores the booking and sends the
+             confirmation email. Never awaited and fully guarded:
+             the confirmation overlay is already on screen and
+             nothing here may delay or break it. */
+          try {
+            var emailLabel = function (lbl) {
+              var m = /^\w+ \(([^)]+)\) (.+)$/.exec(lbl || "");
+              return m ? m[1] + " \u00b7 " + m[2] : (lbl || "");
+            };
+            var pairsNum = parseInt(confirmData.pairs, 10) || 1;
+            var unitPrice = /goalie/i.test(confirmData.type) ? 15 : 12;
+            var hollowEl = document.getElementById("bk-hollow");
+            fetch("https://track.theperfecthollow.com/intake", {
+              method: "POST",
+              mode: "cors",
+              keepalive: true,
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                name: confirmData.name,
+                email: confirmData.email,
+                phone: confirmData.phone,
+                venmo: confirmData.venmo,
+                address: confirmData.address,
+                town: confirmData.town,
+                pickup_label: emailLabel(confirmData.pickupLabel),
+                return_label: emailLabel(confirmData.deliveryLabel),
+                pairs: pairsNum,
+                skate_type: confirmData.type,
+                hollow: hollowEl ? hollowEl.value : confirmData.hollow,
+                total: pairsNum * unitPrice,
+                needs_confirmation: !!confirmData.blocked,
+                company: ""
+              })
+            }).catch(function () {});
+          } catch (err) {}
         });
 
         var sendRetryBtn = document.getElementById("send-retry");

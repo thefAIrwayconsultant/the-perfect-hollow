@@ -1,5 +1,6 @@
 import hmac
 import os
+import re
 import secrets
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -9,11 +10,68 @@ import psycopg2
 import psycopg2.extras
 from flask import Flask, abort, jsonify, render_template_string, request
 
+import mailer
+
 app = Flask(__name__)
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
 TRACK_BASE = "https://track.theperfecthollow.com/t/"
+
+SERVICE_TOWNS = [
+    "Duxbury", "Kingston", "Marshfield", "Pembroke", "Rockland",
+    "Weymouth", "Plymouth", "Hanover", "Scituate", "Norwell",
+]
+
+ALLOWED_ORIGINS = {
+    "https://theperfecthollow.com",
+    "https://www.theperfecthollow.com",
+    "https://the-perfect-hollow.onrender.com",
+}
+
+
+@app.after_request
+def cors_headers(resp):
+    origin = request.headers.get("Origin", "")
+    if origin in ALLOWED_ORIGINS:
+        resp.headers["Access-Control-Allow-Origin"] = origin
+        resp.headers["Vary"] = "Origin"
+        resp.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
+        resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+        resp.headers["Access-Control-Max-Age"] = "86400"
+    return resp
+
+
+_columns_ready = False
+
+
+def ensure_columns():
+    """Idempotently add the intake/email columns (they also exist from the
+    Dec 2026 migration; this keeps a fresh database correct)."""
+    global _columns_ready
+    if _columns_ready:
+        return
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS venmo text")
+            cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS needs_confirmation boolean DEFAULT false")
+            cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS test boolean NOT NULL DEFAULT false")
+            cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS email_status text")
+            cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS email_id text")
+            cur.execute("UPDATE ph_bookings SET email_status = 'none' WHERE email_status IS NULL AND created_at < now() - interval '1 minute'")
+            cur.execute("ALTER TABLE ph_bookings ALTER COLUMN email_status SET DEFAULT 'pending'")
+            cur.execute("ALTER TABLE ph_bookings ALTER COLUMN email_status SET NOT NULL")
+            for n in range(1, 6):
+                cur.execute(f"ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS stage{n}_at timestamptz")
+        conn.commit()
+        _columns_ready = True
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no 0/O/1/l/I
 
@@ -40,6 +98,43 @@ TITLES = {
     4: "On the way back to you",
     5: "Delivered",
 }
+
+try:
+    from zoneinfo import ZoneInfo
+
+    ET = ZoneInfo("America/New_York")
+except Exception:  # pragma: no cover - tzdata missing
+    ET = timezone.utc
+
+ELAPSED_PREFIX = {
+    1: "Request in",
+    2: "On the road",
+    3: "On the bench",
+    4: "On its way back",
+}
+
+
+def fmt_time(dt):
+    if dt is None:
+        return None
+    return dt.astimezone(ET).strftime("%I:%M %p").lstrip("0")
+
+
+def elapsed_line_for(stage, stamp):
+    """Real elapsed time in the current stage, from its actual stamp.
+    Returns None when there is nothing honest to show."""
+    if stage not in ELAPSED_PREFIX or stamp is None:
+        return None
+    secs = (datetime.now(timezone.utc) - stamp).total_seconds()
+    if secs < 60:
+        return f"{ELAPSED_PREFIX[stage]} \u2014 just now"
+    minutes = int(secs // 60)
+    if minutes < 60:
+        dur = f"{minutes} min"
+    else:
+        hours, rem = divmod(minutes, 60)
+        dur = f"{hours} hr {rem} min" if rem else f"{hours} hr"
+    return f"{ELAPSED_PREFIX[stage]} for {dur}"
 
 
 def get_db():
@@ -92,6 +187,7 @@ def healthz():
 @app.post("/api/bookings")
 @require_admin
 def create_booking():
+    ensure_columns()
     data = request.get_json(force=True, silent=True) or {}
     conn = get_db()
     try:
@@ -102,10 +198,10 @@ def create_booking():
                     cur.execute(
                         """
                         INSERT INTO ph_bookings
-                          (code, name, email, phone, address, town,
+                          (code, name, email, phone, venmo, address, town,
                            pickup_label, return_label, pairs, skate_type,
-                           hollow, total, stage)
-                        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,1)
+                           hollow, total, stage, needs_confirmation, stage1_at)
+                        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,1,%s,now())
                         RETURNING *
                         """,
                         (
@@ -113,6 +209,7 @@ def create_booking():
                             data.get("name"),
                             data.get("email"),
                             data.get("phone"),
+                            data.get("venmo"),
                             data.get("address"),
                             data.get("town"),
                             data.get("pickup_label"),
@@ -121,6 +218,7 @@ def create_booking():
                             data.get("skate_type"),
                             data.get("hollow"),
                             data.get("total"),
+                            bool(data.get("needs_confirmation")),
                         ),
                     )
                     row = cur.fetchone()
@@ -140,14 +238,181 @@ def create_booking():
 @app.get("/api/bookings")
 @require_admin
 def list_bookings():
+    ensure_columns()
+    email_status = request.args.get("email_status")
     conn = get_db()
     try:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-            cur.execute("SELECT * FROM ph_bookings ORDER BY created_at DESC, id DESC")
+            if email_status:
+                cur.execute(
+                    "SELECT * FROM ph_bookings WHERE email_status = %s ORDER BY created_at DESC, id DESC",
+                    (email_status,),
+                )
+            else:
+                cur.execute("SELECT * FROM ph_bookings ORDER BY created_at DESC, id DESC")
             rows = [serialize(r) for r in cur.fetchall()]
     finally:
         conn.close()
     return jsonify(rows)
+
+
+@app.post("/api/bookings/<code>/email-sent")
+@require_admin
+def mark_email_sent(code):
+    ensure_columns()
+    data = request.get_json(force=True, silent=True) or {}
+    conn = get_db()
+    try:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute(
+                "UPDATE ph_bookings SET email_status = 'sent', email_id = %s, updated_at = now() WHERE code = %s RETURNING *",
+                (data.get("email_id"), code),
+            )
+            row = cur.fetchone()
+            conn.commit()
+    finally:
+        conn.close()
+    if row is None:
+        return jsonify({"error": "booking not found"}), 404
+    return jsonify(serialize(row))
+
+
+def _coerce_int(value, default=None):
+    if isinstance(value, bool):
+        return default
+    if isinstance(value, (int, float)):
+        return int(value)
+    if value is None:
+        return default
+    m = re.search(r"\d+", str(value))
+    return int(m.group()) if m else default
+
+
+def _coerce_total(value):
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    if value is None:
+        return None
+    m = re.search(r"\d+(?:\.\d+)?", str(value).replace(",", ""))
+    return float(m.group()) if m else None
+
+
+def _coerce_bool(value):
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return bool(value)
+    return str(value).strip().lower() in ("true", "1", "yes", "on")
+
+
+def _canon_town(name):
+    if not name:
+        return None
+    target = str(name).strip().lower()
+    for town in SERVICE_TOWNS:
+        if town.lower() == target:
+            return town
+    return None
+
+
+@app.route("/intake", methods=["POST", "OPTIONS"])
+def intake():
+    """Public booking intake from the website form. Creates the booking row
+    and, when a Resend key is configured, sends the customer email right
+    away. The confirmation page never waits on this: the form fires it
+    keepalive-style and ignores the result."""
+    if request.method == "OPTIONS":
+        return "", 204
+    ensure_columns()
+    data = request.get_json(silent=True)
+    if data is None:
+        data = request.form.to_dict()
+    if str(data.get("company") or "").strip():
+        return jsonify({"error": "rejected"}), 400
+    name = str(data.get("name") or "").strip()
+    email = str(data.get("email") or "").strip()
+    address = str(data.get("address") or "").strip()
+    town = _canon_town(data.get("town"))
+    if not name or not email or "@" not in email or not address or town is None:
+        return jsonify({"error": "missing or invalid fields"}), 400
+
+    booking = {
+        "name": name,
+        "email": email,
+        "phone": str(data.get("phone") or "").strip() or None,
+        "venmo": str(data.get("venmo") or "").strip() or None,
+        "address": address,
+        "town": town,
+        "pickup_label": str(data.get("pickup_label") or "").strip() or None,
+        "return_label": str(data.get("return_label") or "").strip() or None,
+        "pairs": _coerce_int(data.get("pairs"), 1),
+        "skate_type": str(data.get("skate_type") or "").strip() or None,
+        "hollow": str(data.get("hollow") or "").strip() or None,
+        "total": _coerce_total(data.get("total")),
+        "needs_confirmation": _coerce_bool(data.get("needs_confirmation")),
+    }
+    is_test = "pip test" in name.lower()
+    email_status = "skipped" if is_test else "pending"
+
+    conn = get_db()
+    try:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            row = None
+            for _ in range(5):
+                code = new_code()
+                try:
+                    cur.execute(
+                        """
+                        INSERT INTO ph_bookings
+                          (code, name, email, phone, venmo, address, town,
+                           pickup_label, return_label, pairs, skate_type,
+                           hollow, total, stage, needs_confirmation, test,
+                           email_status, stage1_at)
+                        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,1,%s,%s,%s,now())
+                        RETURNING *
+                        """,
+                        (
+                            code,
+                            booking["name"], booking["email"], booking["phone"],
+                            booking["venmo"], booking["address"], booking["town"],
+                            booking["pickup_label"], booking["return_label"],
+                            booking["pairs"], booking["skate_type"],
+                            booking["hollow"], booking["total"],
+                            booking["needs_confirmation"], is_test, email_status,
+                        ),
+                    )
+                    row = cur.fetchone()
+                    conn.commit()
+                    break
+                except psycopg2.errors.UniqueViolation:
+                    conn.rollback()
+                    row = None
+            if row is None:
+                return jsonify({"error": "could not allocate a tracking code"}), 500
+    finally:
+        conn.close()
+
+    code = row["code"]
+    track_url = TRACK_BASE + code
+
+    # Send immediately when a key is configured. Any failure is recorded on
+    # the row and never fails the intake.
+    if not is_test and RESEND_API_KEY:
+        status, result = mailer.send_booking_email(RESEND_API_KEY, booking, track_url)
+        conn = get_db()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "UPDATE ph_bookings SET email_status = %s, email_id = %s, updated_at = now() WHERE code = %s",
+                    (status, result if status == "sent" else None, code),
+                )
+            conn.commit()
+        finally:
+            conn.close()
+
+    return jsonify({"code": code, "track_url": track_url}), 201
 
 
 @app.post("/api/bookings/<code>/stage")
@@ -157,11 +422,12 @@ def set_stage(code):
     stage = data.get("stage")
     if not isinstance(stage, int) or stage < 1 or stage > 5:
         return jsonify({"error": "stage must be an integer 1..5"}), 400
+    ensure_columns()
     conn = get_db()
     try:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(
-                "UPDATE ph_bookings SET stage = %s, updated_at = now() WHERE code = %s RETURNING *",
+                f"UPDATE ph_bookings SET stage = %s, stage{stage}_at = now(), updated_at = now() WHERE code = %s RETURNING *",
                 (stage, code),
             )
             row = cur.fetchone()
@@ -186,23 +452,31 @@ TRACKER_PAGE = """<!DOCTYPE html>
   body { margin:0; font-family:'Barlow',Arial,sans-serif; background:#04182e; padding:18px 12px 30px; }
   .card { max-width:640px; margin:0 auto; background:#082E58; border-radius:18px; padding:26px 30px 28px; box-shadow:0 10px 30px rgba(0,0,0,.35); }
   .kicker { font-family:'Oswald',sans-serif; font-size:11px; letter-spacing:4px; color:#79BDE8; text-transform:uppercase; }
+  .live { display:inline-block; margin-left:10px; color:#a8d8f8; letter-spacing:2px; }
+  .livedot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#79BDE8; margin-right:5px; vertical-align:1px; animation:livepulse 1.6s ease-in-out infinite; }
+  @keyframes livepulse { 0%,100% { box-shadow:0 0 0 0 rgba(121,189,232,.55); opacity:1; } 50% { box-shadow:0 0 0 6px rgba(121,189,232,0); opacity:.65; } }
   .title { font-family:'Oswald',sans-serif; font-size:25px; font-weight:600; color:#fff; text-transform:uppercase; letter-spacing:1px; margin-top:4px; line-height:1.2; }
   .sub { color:#bcd6f2; font-size:14px; margin-top:4px; }
+  .stagecount { color:#79BDE8; font-size:12px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; margin-top:6px; }
   .rink { position:relative; margin-top:28px; height:54px; background:#eef6fd; border-radius:27px; }
-  .fill { position:absolute; left:0; top:0; height:54px; background:#79BDE8; border-radius:27px 0 0 27px; }
+  .fill { position:absolute; left:0; top:0; height:54px; background:linear-gradient(100deg,#79BDE8 0%,#bfe2f8 50%,#79BDE8 100%); background-size:200% 100%; animation:shimmer 3.5s linear infinite; border-radius:27px 0 0 27px; }
   .fill.full { border-radius:27px; }
+  @keyframes shimmer { 0% { background-position:120% 0; } 100% { background-position:-80% 0; } }
   .line { position:absolute; top:0; height:54px; width:5px; }
   .blueline { background:#1c6fb8; opacity:.55; }
   .redline { background:#d33f49; opacity:.8; width:6px; }
-  .puck { position:absolute; top:50%; transform:translate(-50%,-50%); width:44px; height:44px; border-radius:50%; background:#0b1c2c; border:3px solid #ffffff; color:#79BDE8; font-family:'Oswald',sans-serif; font-size:13px; font-weight:700; text-align:center; line-height:40px; box-shadow:0 3px 8px rgba(0,0,0,.35); }
+  .puck { position:absolute; top:50%; transform:translate(-50%,-50%); width:44px; height:44px; border-radius:50%; background:#0b1c2c; border:3px solid #ffffff; color:#79BDE8; font-family:'Oswald',sans-serif; font-size:13px; font-weight:700; text-align:center; line-height:40px; box-shadow:0 3px 8px rgba(0,0,0,.35); animation:puckpulse 2.2s ease-in-out infinite; }
+  @keyframes puckpulse { 0%,100% { box-shadow:0 3px 8px rgba(0,0,0,.35), 0 0 0 0 rgba(121,189,232,.45); } 50% { box-shadow:0 3px 8px rgba(0,0,0,.35), 0 0 0 10px rgba(121,189,232,0); } }
   .stages { display:table; width:100%; margin-top:16px; table-layout:fixed; }
   .stage { display:table-cell; text-align:center; font-size:12px; color:#8aa3bb; font-weight:600; padding:0 2px; vertical-align:top; }
   .stage .dot { display:block; width:9px; height:9px; border-radius:50%; background:#3d5a76; margin:0 auto 6px; }
+  .stage .stime { display:block; margin-top:4px; font-size:11px; font-weight:500; color:#7fa8c9; letter-spacing:.3px; }
   .stage.done { color:#bcd6f2; }
   .stage.done .dot { background:#79BDE8; }
   .stage.now { color:#ffffff; }
   .stage.now .dot { background:#ffffff; border:2px solid #79BDE8; width:11px; height:11px; }
   .status { margin-top:18px; background:rgba(121,189,232,.14); border:1px solid rgba(121,189,232,.45); border-radius:10px; padding:10px 14px; color:#dff0fd; font-size:15px; }
+  .elapsed { margin-top:5px; font-size:13px; color:#a8d8f8; }
   .windows { margin-top:16px; color:#bcd6f2; font-size:14px; line-height:1.55; }
   .windows b { color:#fff; font-weight:600; }
   .foot { max-width:640px; margin:14px auto 0; text-align:center; color:#5f7c99; font-size:12px; }
@@ -210,9 +484,10 @@ TRACKER_PAGE = """<!DOCTYPE html>
 </head>
 <body>
 <div class="card">
-  <div class="kicker">The Perfect Hollow &middot; Order Tracker</div>
+  <div class="kicker">The Perfect Hollow &middot; Order Tracker <span class="live"><span class="livedot"></span>LIVE</span></div>
   <div class="title">{{ title }}</div>
   <div class="sub">{{ subline }}</div>
+  <div class="stagecount">Stage {{ stage }} of 5</div>
   <div class="rink">
     <div class="fill{% if stage == 5 %} full{% endif %}" style="width:{{ pct }}%"></div>
     <div class="line blueline" style="left:25%"></div>
@@ -222,10 +497,10 @@ TRACKER_PAGE = """<!DOCTYPE html>
   </div>
   <div class="stages">
     {% for s in stages %}
-    <div class="stage {% if s.num < stage %}done{% elif s.num == stage %}{% if stage == 5 %}done{% else %}now{% endif %}{% endif %}"><span class="dot"></span>{{ s.label }}</div>
+    <div class="stage {% if s.num < stage %}done{% elif s.num == stage %}{% if stage == 5 %}done{% else %}now{% endif %}{% endif %}"><span class="dot"></span>{{ s.label }}{% if s.time %}<span class="stime">{{ s.time }}</span>{% endif %}</div>
     {% endfor %}
   </div>
-  <div class="status">{{ status_line }}</div>
+  <div class="status">{{ status_line }}{% if elapsed_line %}<div class="elapsed">{{ elapsed_line }}</div>{% endif %}</div>
   {% if pickup_label or return_label %}
   <div class="windows">
     {% if pickup_label %}<div><b>Pickup:</b> {{ pickup_label }}</div>{% endif %}
@@ -233,7 +508,16 @@ TRACKER_PAGE = """<!DOCTYPE html>
   </div>
   {% endif %}
 </div>
-<div class="foot">This page refreshes on its own &mdash; no need to reload.</div>
+<div class="foot">Updated just now &middot; refreshes automatically <span id="cd">&middot; 0:30</span></div>
+<script>
+  (function () {
+    var left = 30, el = document.getElementById("cd");
+    setInterval(function () {
+      left = left > 0 ? left - 1 : 0;
+      if (el) el.textContent = "\u00b7 0:" + (left < 10 ? "0" : "") + left;
+    }, 1000);
+  })();
+</script>
 </body>
 </html>
 """
@@ -281,7 +565,14 @@ def tracker_page(code):
         bits.append(booking["skate_type"])
     if booking.get("hollow"):
         bits.append(f"{booking['hollow']} hollow")
-    stages = [{"num": i + 1, "label": label} for i, label in enumerate(STAGES)]
+    stages = [
+        {
+            "num": i + 1,
+            "label": label,
+            "time": fmt_time(booking.get(f"stage{i + 1}_at")),
+        }
+        for i, label in enumerate(STAGES)
+    ]
     return render_template_string(
         TRACKER_PAGE,
         title=TITLES[stage],
@@ -290,6 +581,7 @@ def tracker_page(code):
         stage=stage,
         stages=stages,
         status_line=STATUS_LINES[stage],
+        elapsed_line=elapsed_line_for(stage, booking.get(f"stage{stage}_at")),
         pickup_label=booking.get("pickup_label"),
         return_label=booking.get("return_label"),
     )
