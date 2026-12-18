@@ -60,6 +60,7 @@ def ensure_columns():
             cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS test boolean NOT NULL DEFAULT false")
             cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS email_status text")
             cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS email_id text")
+            cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS archived boolean NOT NULL DEFAULT false")
             cur.execute("UPDATE ph_bookings SET email_status = 'none' WHERE email_status IS NULL AND created_at < now() - interval '1 minute'")
             cur.execute("ALTER TABLE ph_bookings ALTER COLUMN email_status SET DEFAULT 'pending'")
             cur.execute("ALTER TABLE ph_bookings ALTER COLUMN email_status SET NOT NULL")
@@ -454,6 +455,30 @@ def delete_booking(code):
     if not deleted:
         return jsonify({"error": "booking not found"}), 404
     return jsonify({"deleted": code})
+
+
+@app.post("/api/bookings/<code>/archive")
+@require_admin
+def set_archived(code):
+    data = request.get_json(force=True, silent=True) or {}
+    archived = data.get("archived", True)
+    if not isinstance(archived, bool):
+        return jsonify({"error": "archived must be a boolean"}), 400
+    ensure_columns()
+    conn = get_db()
+    try:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute(
+                "UPDATE ph_bookings SET archived = %s, updated_at = now() WHERE code = %s RETURNING *",
+                (archived, code),
+            )
+            row = cur.fetchone()
+            conn.commit()
+    finally:
+        conn.close()
+    if row is None:
+        return jsonify({"error": "booking not found"}), 404
+    return jsonify(serialize(row))
 
 
 TRACKER_PAGE = """<!DOCTYPE html>
