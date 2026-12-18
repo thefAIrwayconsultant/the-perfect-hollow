@@ -20,8 +20,8 @@ RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
 TRACK_BASE = "https://track.theperfecthollow.com/t/"
 
 SERVICE_TOWNS = [
-    "Duxbury", "Kingston", "Marshfield", "Pembroke", "Rockland",
-    "Weymouth", "Plymouth", "Hanover", "Scituate", "Norwell",
+    "Kingston", "Duxbury", "Marshfield", "Pembroke", "Norwell",
+    "Scituate", "Plymouth", "Rockland", "Hanover",
 ]
 
 ALLOWED_ORIGINS = {
