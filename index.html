@@ -2440,8 +2440,20 @@
           { date: "2027-12-25", run: "ALL" },  /* Christmas */
           { date: "2027-12-31", run: "ALL" }   /* New Year's Eve */
         ];
-        var RUN_MORNING = { id: "AM", range: "8:00\u201310:00 AM", shortRange: "8\u201310 AM" };
-        var RUN_EVENING = { id: "PM", range: "6:00\u20138:00 PM", shortRange: "6\u20138 PM" };
+        var RUN_MORNING = { id: "AM", range: "8:00\u201310:00 AM", shortRange: "8\u201310 AM", startHour: 8 };
+        var RUN_EVENING = { id: "PM", range: "6:00\u20138:00 PM", shortRange: "6\u20138 PM", startHour: 18 };
+        /* ===== One-off run overrides =====
+           A single date's run with different hours. Set by the owner
+           Dec 20, 2026: launch-day pickup Mon Dec 21 runs 3:00-6:00 PM
+           instead of the usual evening 6:00-8:00 PM. Key: "YYYY-MM-DD|AM" or "YYYY-MM-DD|PM". */
+        var RUN_OVERRIDES = {
+          "2026-12-21|PM": { range: "3:00\u20136:00 PM", shortRange: "3\u20136 PM", startHour: 15 }
+        };
+        function runFor(iso, run) {
+          var o = RUN_OVERRIDES[iso + "|" + run.id];
+          if (!o) return run;
+          return { id: run.id, range: o.range, shortRange: o.shortRange, startHour: o.startHour };
+        }
         /* ===== Booking cap — launch =====
            Only runs on or before this date can be booked at all.
            Set by the owner Dec 20, 2026: Monday-night launch only —
@@ -2480,6 +2492,8 @@
           if (hour < 8) { pickup = { day: today, run: RUN_MORNING }; delivery = { day: today, run: RUN_EVENING }; }
           else if (hour < 18) { pickup = { day: today, run: RUN_EVENING }; delivery = { day: tomorrow, run: RUN_MORNING }; }
           else { pickup = { day: tomorrow, run: RUN_MORNING }; delivery = { day: tomorrow, run: RUN_EVENING }; }
+          pickup.run = runFor(pickup.day.iso, pickup.run);
+          delivery.run = runFor(delivery.day.iso, delivery.run);
           function label(slot) { return slot.day.rel + " (" + slot.day.weekday + ", " + slot.day.month + " " + slot.day.day + ") " + slot.run.range; }
           return {
             pickupLabel: label(pickup),
@@ -2488,7 +2502,7 @@
             deliveryPhrase: delivery.day.rel.toLowerCase() + ", " + delivery.run.range,
             pickupDate: pickup.day.iso,
             pickupRun: pickup.run.id,
-            blocked: isRunBlocked(pickup.day.iso, pickup.run.id)
+            blocked: isRunBlocked(pickup.day.iso, pickup.run.id) || (pickup.day.iso === today.iso && hour >= pickup.run.startHour)
           };
         }
         var utcFullDayFmt = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long" });
@@ -2501,9 +2515,9 @@
         }
         function slotLabel(slot) { return slot.day.rel + " (" + slot.day.weekday + ", " + slot.day.month + " " + slot.day.day + ") " + slot.run.range; }
         function scheduleFor(pickup) {
-          var delivery = pickup.run.id === "AM"
-            ? { day: pickup.day, run: RUN_EVENING }
-            : { day: etDay(pickup.offset + 1), run: RUN_MORNING };
+          var delivery;
+          if (pickup.run.id === "AM") { delivery = { day: pickup.day, run: runFor(pickup.day.iso, RUN_EVENING) }; }
+          else { var nd = etDay(pickup.offset + 1); delivery = { day: nd, run: runFor(nd.iso, RUN_MORNING) }; }
           return {
             pickupLabel: slotLabel(pickup),
             deliveryLabel: slotLabel(delivery),
@@ -2521,13 +2535,10 @@
           var out = [];
           for (var off = 0; off < 14 && out.length < 8; off++) {
             var day = etDay(off);
-            var runs = [RUN_MORNING, RUN_EVENING];
+            var runs = [runFor(day.iso, RUN_MORNING), runFor(day.iso, RUN_EVENING)];
             for (var r = 0; r < runs.length; r++) {
               if (out.length >= 8) break;
-              if (off === 0) {
-                if (runs[r].id === "AM" && hour >= 8) continue;
-                if (runs[r].id === "PM" && hour >= 18) continue;
-              }
+              if (off === 0 && hour >= runs[r].startHour) continue;
               if (isRunBlocked(day.iso, runs[r].id)) continue;
               out.push({ day: day, run: runs[r], offset: off });
             }
