@@ -2442,7 +2442,15 @@
         ];
         var RUN_MORNING = { id: "AM", range: "8:00\u201310:00 AM", shortRange: "8\u201310 AM" };
         var RUN_EVENING = { id: "PM", range: "6:00\u20138:00 PM", shortRange: "6\u20138 PM" };
+        /* ===== Booking cap — launch =====
+           Only runs on or before this date can be booked at all.
+           Set by the owner Dec 20, 2026: Monday-night launch only —
+           every later run is treated as blocked (request-to-confirm)
+           until the owner reopens booking. Raise or remove to reopen;
+           the Dec 25 PM / Dec 26 AM availability above stays as set. */
+        var LAST_BOOKABLE_ISO = "2026-12-21";
         function isRunBlocked(dateISO, runId) {
+          if (dateISO > LAST_BOOKABLE_ISO) return true;
           var lists = [BLOCKED_RUNS, HOLIDAYS];
           for (var l = 0; l < lists.length; l++) {
             for (var i = 0; i < lists[l].length; i++) {
