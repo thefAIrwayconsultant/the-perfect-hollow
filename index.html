@@ -1939,6 +1939,7 @@
               sendPromise = fetch("https://formsubmit.co/ajax/hello@theperfecthollow.com", {
                 method: "POST",
                 mode: "no-cors",
+                keepalive: true,
                 body: formData
               });
             } catch (err) {
@@ -2932,6 +2933,7 @@
               sendPromise = fetch("https://formsubmit.co/ajax/hello@theperfecthollow.com", {
                 method: "POST",
                 mode: "no-cors",
+                keepalive: true,
                 body: formData
               });
             } catch (err) {
@@ -2939,16 +2941,14 @@
             }
           }
           var sendDone = false;
-          var sendRaceTimer = setTimeout(function () {
-            if (!sendDone && seq === bookingCounter) setSendStatus("sent");
-          }, 3500);
           sendPromise.then(function () {
             sendDone = true;
-            clearTimeout(sendRaceTimer);
-            if (seq === bookingCounter) setSendStatus("sent");
+            /* FormSubmit is no-cors/opaque: resolving only means the
+               request left the browser. The tracker intake below is
+               the real proof the booking was stored, so "sent" is
+               set there, not here and never on a timer. */
           }, function () {
             sendDone = true;
-            clearTimeout(sendRaceTimer);
             if (seq !== bookingCounter) return;
             /* Instant reject (offline) — surface it in the overlay's
                status line; Try again returns to the still-filled form. */
@@ -2993,7 +2993,13 @@
                 needs_confirmation: !!confirmData.blocked,
                 company: ""
               })
-            }).catch(function () {});
+            }).then(function (r) {
+              if (seq !== bookingCounter) return;
+              if (r && r.ok) { setSendStatus("sent"); }
+              else { setSendStatus("error"); }
+            }).catch(function () {
+              if (seq === bookingCounter) setSendStatus("error");
+            });
           } catch (err) {}
         });
 
