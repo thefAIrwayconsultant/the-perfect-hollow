@@ -2423,7 +2423,7 @@
           { date: "2026-12-19", run: "ALL" },
           { date: "2026-12-20", run: "ALL" },
           { date: "2026-12-21", run: "AM" },
-          { date: "2026-12-22", run: "ALL" },
+          { date: "2026-12-22", run: "PM" },
           { date: "2026-12-23", run: "ALL" },
           { date: "2026-12-24", run: "ALL" },
           { date: "2026-12-25", run: "AM" }
@@ -2466,8 +2466,11 @@
            Set by the owner Dec 20, 2026: Monday-night launch only —
            every later run is treated as blocked (request-to-confirm)
            until the owner reopens booking. Raise or remove to reopen;
-           the Dec 25 PM / Dec 26 AM availability above stays as set. */
-        var LAST_BOOKABLE_ISO = "2026-12-21";
+           the Dec 25 PM / Dec 26 AM availability above stays as set.
+           Dec 21, 2026: owner reopened Tue Dec 22 morning pickups only
+           (cap raised to Dec 22; Dec 22 PM stays blocked above, so the
+           evening run is delivery-only for the morning's pickups). */
+        var LAST_BOOKABLE_ISO = "2026-12-22";
         function isRunBlocked(dateISO, runId) {
           if (dateISO > LAST_BOOKABLE_ISO) return true;
           var lists = [BLOCKED_RUNS, HOLIDAYS];
