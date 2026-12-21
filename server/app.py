@@ -64,6 +64,9 @@ def ensure_columns():
             cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS followup_status text")
             cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS followup_id text")
             cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS followup_at timestamptz")
+            cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS payment_status text")
+            cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS payment_id text")
+            cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS payment_at timestamptz")
             cur.execute("UPDATE ph_bookings SET email_status = 'none' WHERE email_status IS NULL AND created_at < now() - interval '1 minute'")
             cur.execute("ALTER TABLE ph_bookings ALTER COLUMN email_status SET DEFAULT 'pending'")
             cur.execute("ALTER TABLE ph_bookings ALTER COLUMN email_status SET NOT NULL")
@@ -449,6 +452,11 @@ def set_stage(code):
     try:
         with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
             cur.execute(
+                "SELECT stage FROM ph_bookings WHERE code = %s", (code,)
+            )
+            prev = cur.fetchone()
+            prev_stage = prev["stage"] if prev else None
+            cur.execute(
                 f"UPDATE ph_bookings SET stage = %s, stage{stage}_at = now(), updated_at = now() WHERE code = %s RETURNING *",
                 (stage, code),
             )
@@ -458,6 +466,42 @@ def set_stage(code):
         conn.close()
     if row is None:
         return jsonify({"error": "booking not found"}), 404
+    # Moving from sharpening (3) to out for delivery (4): email the customer
+    # that payment is due by Venmo before the drop. Once only per booking;
+    # a failed send is recorded so the /payment-email endpoint can retry.
+    if (
+        stage == 4
+        and prev_stage != 4
+        and not row.get("test")
+        and row.get("payment_status") != "sent"
+        and RESEND_API_KEY
+    ):
+        try:
+            booking = serialize(row)
+            status, result = mailer.send_payment_email(
+                RESEND_API_KEY, booking, TRACK_BASE + code
+            )
+            conn = get_db()
+            try:
+                with conn.cursor() as cur:
+                    if status == "sent":
+                        cur.execute(
+                            "UPDATE ph_bookings SET payment_status = 'sent', "
+                            "payment_id = %s, payment_at = now(), "
+                            "updated_at = now() WHERE code = %s",
+                            (result, code),
+                        )
+                    else:
+                        cur.execute(
+                            "UPDATE ph_bookings SET payment_status = 'failed', "
+                            "updated_at = now() WHERE code = %s",
+                            (code,),
+                        )
+                conn.commit()
+            finally:
+                conn.close()
+        except Exception:
+            pass  # an email problem must never break a stage update
     return jsonify(serialize(row))
 
 
@@ -561,6 +605,50 @@ def send_followup(code):
     if status != "sent":
         return jsonify({"status": "failed", "error": result}), 502
     return jsonify({"status": "sent", "followup_id": result})
+
+
+@app.post("/api/bookings/<code>/payment-email")
+@require_admin
+def send_payment(code):
+    """Send (or retry) the payment-due email for a booking that is out for
+    delivery or delivered. Only once — a booking whose payment email already
+    went out returns already_sent instead of emailing twice."""
+    ensure_columns()
+    booking = fetch_booking(code)
+    if booking is None:
+        return jsonify({"error": "booking not found"}), 404
+    if (booking.get("stage") or 0) < 4:
+        return jsonify({"error": "booking is not out for delivery yet"}), 400
+    if booking.get("payment_status") == "sent":
+        return jsonify({"status": "already_sent",
+                        "payment_id": booking.get("payment_id")})
+    if not RESEND_API_KEY:
+        return jsonify({"error": "email is not configured on the server"}), 503
+    status, result = mailer.send_payment_email(
+        RESEND_API_KEY, serialize(booking), TRACK_BASE + code
+    )
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            if status == "sent":
+                cur.execute(
+                    "UPDATE ph_bookings SET payment_status = 'sent', "
+                    "payment_id = %s, payment_at = now(), updated_at = now() "
+                    "WHERE code = %s",
+                    (result, code),
+                )
+            else:
+                cur.execute(
+                    "UPDATE ph_bookings SET payment_status = 'failed', "
+                    "updated_at = now() WHERE code = %s",
+                    (code,),
+                )
+        conn.commit()
+    finally:
+        conn.close()
+    if status != "sent":
+        return jsonify({"status": "failed", "error": result}), 502
+    return jsonify({"status": "sent", "payment_id": result})
 
 
 TRACKER_PAGE = """<!DOCTYPE html>
