@@ -67,6 +67,10 @@ def ensure_columns():
             cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS payment_status text")
             cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS payment_id text")
             cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS payment_at timestamptz")
+            cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS paid boolean NOT NULL DEFAULT false")
+            cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS reminder_status text")
+            cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS reminder_id text")
+            cur.execute("ALTER TABLE ph_bookings ADD COLUMN IF NOT EXISTS reminder_at timestamptz")
             cur.execute("UPDATE ph_bookings SET email_status = 'none' WHERE email_status IS NULL AND created_at < now() - interval '1 minute'")
             cur.execute("ALTER TABLE ph_bookings ALTER COLUMN email_status SET DEFAULT 'pending'")
             cur.execute("ALTER TABLE ph_bookings ALTER COLUMN email_status SET NOT NULL")
@@ -649,6 +653,83 @@ def send_payment(code):
     if status != "sent":
         return jsonify({"status": "failed", "error": result}), 502
     return jsonify({"status": "sent", "payment_id": result})
+
+
+@app.post("/api/bookings/<code>/paid")
+@require_admin
+def set_paid(code):
+    """Mark a booking paid (or unmark it). The portal flips this when the
+    Venmo payment lands; the near-stop reminder only fires for bookings
+    that are not marked paid."""
+    data = request.get_json(force=True, silent=True) or {}
+    paid = data.get("paid", True)
+    if not isinstance(paid, bool):
+        return jsonify({"error": "paid must be a boolean"}), 400
+    ensure_columns()
+    conn = get_db()
+    try:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute(
+                "UPDATE ph_bookings SET paid = %s, updated_at = now() "
+                "WHERE code = %s RETURNING *",
+                (paid, code),
+            )
+            row = cur.fetchone()
+            conn.commit()
+    finally:
+        conn.close()
+    if row is None:
+        return jsonify({"error": "booking not found"}), 404
+    return jsonify(serialize(row))
+
+
+@app.post("/api/bookings/<code>/payment-reminder")
+@require_admin
+def send_payment_reminder(code):
+    """"Almost there — please pay before we arrive" reminder. The Ops Portal
+    calls this during Run Mode when the driver comes within a mile of a
+    delivery stop. Guards: booking out for delivery (stage 4), not a test,
+    not marked paid, and never sent twice."""
+    ensure_columns()
+    booking = fetch_booking(code)
+    if booking is None:
+        return jsonify({"error": "booking not found"}), 404
+    if booking.get("test"):
+        return jsonify({"status": "skipped_test"}), 200
+    if booking.get("stage") != 4:
+        return jsonify({"error": "booking is not out for delivery"}), 400
+    if booking.get("paid"):
+        return jsonify({"status": "already_paid"}), 200
+    if booking.get("reminder_status") == "sent":
+        return jsonify({"status": "already_sent",
+                        "reminder_id": booking.get("reminder_id")})
+    if not RESEND_API_KEY:
+        return jsonify({"error": "email is not configured on the server"}), 503
+    status, result = mailer.send_reminder_email(
+        RESEND_API_KEY, serialize(booking), TRACK_BASE + code
+    )
+    conn = get_db()
+    try:
+        with conn.cursor() as cur:
+            if status == "sent":
+                cur.execute(
+                    "UPDATE ph_bookings SET reminder_status = 'sent', "
+                    "reminder_id = %s, reminder_at = now(), "
+                    "updated_at = now() WHERE code = %s",
+                    (result, code),
+                )
+            else:
+                cur.execute(
+                    "UPDATE ph_bookings SET reminder_status = 'failed', "
+                    "updated_at = now() WHERE code = %s",
+                    (code,),
+                )
+        conn.commit()
+    finally:
+        conn.close()
+    if status != "sent":
+        return jsonify({"status": "failed", "error": result}), 502
+    return jsonify({"status": "sent", "reminder_id": result})
 
 
 TRACKER_PAGE = """<!DOCTYPE html>

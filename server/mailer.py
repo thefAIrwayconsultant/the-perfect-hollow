@@ -25,6 +25,7 @@ CONFIRMED_TPL = os.path.join(BASE_DIR, "email_templates", "email-confirmed.html"
 FOLLOWUP_TPL = os.path.join(BASE_DIR, "email_templates", "email-follow-up.html")
 DELIVERED_TPL = os.path.join(BASE_DIR, "email_templates", "email-delivered.html")
 PAYMENT_TPL = os.path.join(BASE_DIR, "email_templates", "email-payment.html")
+REMINDER_TPL = os.path.join(BASE_DIR, "email_templates", "email-reminder.html")
 QR_B64 = os.path.join(BASE_DIR, "assets", "venmo-qr-card.b64")
 
 FROM = "The Perfect Hollow <hello@theperfecthollow.com>"
@@ -44,6 +45,7 @@ SAMPLE_ASKED = "Pickup Fri, Dec 18 &middot; 8:00&ndash;10:00 AM &middot; back 6:
 SAMPLE_SKATES = "1 pair &middot; Hockey &middot; 1/2&Prime; hollow"
 SAMPLE_TOTAL = "<b>Total due before pickup: $12</b>"
 SAMPLE_TOTAL_PAYMENT = "<b>Total due before delivery: $12</b>"
+SAMPLE_TOTAL_REMINDER = "<b>Total due now: $12</b>"
 SAMPLE_AMOUNT = "amount=12&amp;"
 
 _cache = {}
@@ -313,6 +315,58 @@ def send_payment_email(api_key, booking, track_url):
     Returns (status, email_id): status is 'sent' or 'failed'."""
     try:
         subject, html_body = render_payment(booking, track_url)
+    except RenderError as e:
+        return "failed", f"render error: {e}"
+    ok, result = send_via_resend(
+        api_key, booking["email"], subject, html_body, with_qr=True,
+    )
+    return ("sent", result) if ok else ("failed", result)
+
+
+def render_reminder(booking, track_url):
+    """"Almost there" payment reminder, sent when the driver is close to a
+    delivery stop and the booking is not marked paid. Same booking keys as
+    render_payment. Returns (subject, html_body)."""
+    first = str(booking["name"]).strip().split()[0]
+    name = esc(booking["name"])
+    address = str(booking["address"]).strip()
+    town = str(booking.get("town", "") or "").strip()
+    if town and town.lower() not in address.lower():
+        address = f"{address}, {town}"
+    address = esc(address)
+    pickup = esc(booking["pickup_label"])
+    ret = esc(booking["return_label"])
+    _, pairs_str = norm_pairs(booking["pairs"])
+    skates = esc(f"{pairs_str} · {booking['skate_type']} · {norm_hollow(booking['hollow'])} hollow")
+    total = booking["total"]
+
+    out = _load(REMINDER_TPL)
+    out = swap(out, "Almost there, Brian.",
+               f"Almost there, {esc(first)}.", "greeting")
+    out = swap(out, f">{SAMPLE_NAME}<", f">{name}<", "name")
+    out = swap(out, f">{SAMPLE_ADDRESS}<", f">{address}<", "address")
+    out = swap(out, f">{SAMPLE_PICKUP}<", f">{pickup}<", "pickup")
+    out = swap(out, f">{SAMPLE_RETURN}<", f">{ret}<", "return")
+    out = swap(out, f">{SAMPLE_SKATES}<", f">{skates}<", "skates")
+    out = swap(out, SAMPLE_TOTAL_REMINDER,
+               f"<b>Total due now: {money(total)}</b>", "total")
+    out = swap(out, SAMPLE_AMOUNT, f"amount={amount_str(total)}&amp;", "venmo amount")
+    out = swap(out, SAMPLE_TRACK_URL, track_url, "tracker url")
+    if not re.search(r'src="data:image[^"]+"', out):
+        raise RenderError("QR data-URI img not found in reminder template")
+    out = re.sub(r'src="data:image[^"]+"', 'src="cid:venmoqr"', out, count=1)
+    for sample, actual in ((SAMPLE_NAME, booking["name"]),
+                           (SAMPLE_ADDRESS, booking["address"])):
+        if actual != sample and sample in out:
+            raise RenderError(f"sample value still present after render: {sample!r}")
+    return "Almost there — please pay before we arrive", out
+
+
+def send_reminder_email(api_key, booking, track_url):
+    """Render + send the almost-there payment reminder (with Venmo QR).
+    Returns (status, email_id): status is 'sent' or 'failed'."""
+    try:
+        subject, html_body = render_reminder(booking, track_url)
     except RenderError as e:
         return "failed", f"render error: {e}"
     ok, result = send_via_resend(
