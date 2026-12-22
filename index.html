@@ -2454,7 +2454,8 @@
            Dec 20, 2026: launch-day pickup Mon Dec 21 runs 3:00-6:00 PM
            instead of the usual evening 6:00-8:00 PM. Key: "YYYY-MM-DD|AM" or "YYYY-MM-DD|PM". */
         var RUN_OVERRIDES = {
-          "2026-12-21|PM": { range: "3:00\u20136:00 PM", shortRange: "3\u20136 PM", startHour: 15 }
+          "2026-12-21|PM": { range: "3:00\u20136:00 PM", shortRange: "3\u20136 PM", startHour: 15 },
+          "2026-12-22|PM": { range: "4:00\u20136:00 PM", shortRange: "4\u20136 PM", startHour: 16 }
         };
         function runFor(iso, run) {
           var o = RUN_OVERRIDES[iso + "|" + run.id];
