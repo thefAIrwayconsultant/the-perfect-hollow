@@ -2470,8 +2470,13 @@
            the Dec 25 PM / Dec 26 AM availability above stays as set.
            Dec 21, 2026: owner reopened Tue Dec 22 morning pickups only
            (cap raised to Dec 22; Dec 22 PM stays blocked above, so the
-           evening run is delivery-only for the morning's pickups). */
-        var LAST_BOOKABLE_ISO = "2026-12-22";
+           evening run is delivery-only for the morning's pickups).
+           Dec 22, 2026: owner shut booking down until Christmas Day
+           evening — cap raised to Dec 26 so the first bookable run is
+           Fri Dec 25 PM (Dec 23–24 ALL and Dec 25 AM stay blocked
+           above); Dec 26 AM is bookable, everything later stays capped
+           until the owner reopens it. */
+        var LAST_BOOKABLE_ISO = "2026-12-26";
         function isRunBlocked(dateISO, runId) {
           if (dateISO > LAST_BOOKABLE_ISO) return true;
           var lists = [BLOCKED_RUNS, HOLIDAYS];
